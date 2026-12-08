@@ -5,12 +5,35 @@ import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 
-const fileToBase64 = (file) => new Promise((resolve, reject) => {
-  const reader = new FileReader();
-  reader.readAsDataURL(file);
-  reader.onload = () => resolve(reader.result);
-  reader.onerror = error => reject(error);
-});
+async function uploadToFirebase(file, path, onProgress) {
+  const storageRef = ref(storage, path);
+  return new Promise((resolve, reject) => {
+    const uploadTask = uploadBytesResumable(storageRef, file);
+
+    uploadTask.on(
+      "state_changed",
+      (snapshot) => {
+        if (onProgress && snapshot.totalBytes > 0) {
+          const progress = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+          onProgress(progress);
+        }
+      },
+      (error) => {
+        console.error("Firebase Storage Upload Error:", error);
+        reject(error);
+      },
+      async () => {
+        try {
+          const downloadUrl = await getDownloadURL(uploadTask.snapshot.ref);
+          if (onProgress) onProgress(100);
+          resolve(downloadUrl);
+        } catch (err) {
+          reject(err);
+        }
+      }
+    );
+  });
+}
 
 export function useProject(id) {
   const { user } = useAuth();
@@ -187,21 +210,12 @@ export function useProject(id) {
     if (!file) return;
     try {
       const serviceType = (project?.serviceType || "unknown").toLowerCase();
-      const projectId = id;
-      const storagePath = `projects/${serviceType}/${projectId}/${Date.now()}_${file.name}`;
+      const projectId = project?.id || id;
+      const cleanName = (file.name || "document").replace(/[^a-zA-Z0-9._-]/g, "_");
+      const storagePath = `projects/${serviceType}/${projectId}/general/${Date.now()}_${cleanName}`;
       
-      const base64File = await fileToBase64(file);
+      const url = await uploadToFirebase(file, storagePath, onProgress);
       
-      const uploadRes = await fetch(`${API}/api/upload`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ base64File, storagePath })
-      });
-      const uploadData = await uploadRes.json();
-      if (!uploadData.success) throw new Error(uploadData.message || "Failed to upload file");
-      
-      const url = uploadData.url;
-      if (onProgress) onProgress(100);
       const newDoc = {
         name: file.name,
         url,
@@ -211,7 +225,7 @@ export function useProject(id) {
         size: file.size,
       };
 
-      const updatedDocs = [...(project.documents || []), newDoc];
+      const updatedDocs = [...(project?.documents || []), newDoc];
       await fetch(`${API}/api/projects/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -220,8 +234,9 @@ export function useProject(id) {
 
       fetchProject();
       fetchActivity(1);
+      return newDoc;
     } catch (err) {
-      console.error(err);
+      console.error("uploadDocument error:", err);
       throw err;
     }
   };
@@ -231,34 +246,38 @@ export function useProject(id) {
     try {
       const docId = 'cal_' + Date.now();
       const serviceType = (project?.serviceType || "hallmarking").toLowerCase();
-      const projectId = id;
-      const storagePath = `projects/${serviceType}/${projectId}/${docId}_${file.name}`;
+      const projectId = project?.id || id;
+      const cleanName = (file.name || "calibration_doc").replace(/[^a-zA-Z0-9._-]/g, "_");
+      const storagePath = `projects/${serviceType}/${projectId}/calibration/${docId}_${cleanName}`;
       
-      const base64File = await fileToBase64(file);
+      const url = await uploadToFirebase(file, storagePath, onProgress);
       
-      const uploadRes = await fetch(`${API}/api/upload`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ base64File, storagePath })
-      });
-      const uploadData = await uploadRes.json();
-      if (!uploadData.success) throw new Error(uploadData.message || "Failed to upload file");
-      
-      const url = uploadData.url;
-      if (onProgress) onProgress(100);
       const newDoc = {
         id: docId,
         machineName,
         validityDate,
-        file: { name: file.name, url, storagePath, uploadedBy: user?.name || user?.email || "Unknown", uploadedAt: new Date().toISOString(), size: file.size }
+        file: { 
+          name: file.name, 
+          url, 
+          storagePath, 
+          uploadedBy: user?.name || user?.email || "Unknown", 
+          uploadedAt: new Date().toISOString(), 
+          size: file.size 
+        }
       };
 
-      const newDocs = [...(project.calibrationDocs || []), newDoc];
+      const newDocs = [...(project?.calibrationDocs || []), newDoc];
       await updateProjectField({ 
         calibrationDocs: newDocs,
         comment: `Calibration document "${file.name}" was uploaded for machine "${machineName}"`
       });
-    } catch(e) { throw e; }
+      fetchProject();
+      fetchActivity(1);
+      return newDoc;
+    } catch(err) { 
+      console.error("addCalibrationDoc error:", err);
+      throw err; 
+    }
   };
 
   const removeCalibrationDoc = async (docId) => {
@@ -286,22 +305,13 @@ export function useProject(id) {
     if (!file) return;
     try {
       const serviceType = (project?.serviceType || "unknown").toLowerCase();
-      const projectId = id;
-      const storagePath = `projects/${serviceType}/${projectId}/${slotId}_${Date.now()}_${file.name}`;
+      const projectId = project?.id || id;
+      const cleanName = (file.name || "document").replace(/[^a-zA-Z0-9._-]/g, "_");
+      const storagePath = `projects/${serviceType}/${projectId}/${slotId}_${Date.now()}_${cleanName}`;
       
-      const base64File = await fileToBase64(file);
+      const url = await uploadToFirebase(file, storagePath, onProgress);
       
-      const uploadRes = await fetch(`${API}/api/upload`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ base64File, storagePath })
-      });
-      const uploadData = await uploadRes.json();
-      if (!uploadData.success) throw new Error(uploadData.message || "Failed to upload file");
-      
-      const url = uploadData.url;
-      if (onProgress) onProgress(100);
-      const isiDocSlots = (project.isiDocSlots || []).map((slot) => {
+      const isiDocSlots = (project?.isiDocSlots || []).map((slot) => {
         if (slot.id !== slotId) return slot;
         return {
           ...slot,
@@ -328,7 +338,7 @@ export function useProject(id) {
       fetchProject();
       fetchActivity(1);
     } catch (err) {
-      console.error(err);
+      console.error("uploadIsiDocSlot error:", err);
       throw err;
     }
   };
@@ -379,7 +389,11 @@ export function useProject(id) {
   const deleteDocument = async (doc) => {
     // File is kept in Firebase Storage; only the Firestore reference is removed.
     try {
-      const updatedDocs = (project.documents || []).filter((d) => d.storagePath !== doc.storagePath);
+      const updatedDocs = (project.documents || []).filter((d) => {
+        if (doc.storagePath && d.storagePath) return d.storagePath !== doc.storagePath;
+        if (doc.url && d.url) return d.url !== doc.url;
+        return d.name !== doc.name || d.uploadedAt !== doc.uploadedAt;
+      });
       await fetch(`${API}/api/projects/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },

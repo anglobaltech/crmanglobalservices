@@ -498,7 +498,9 @@ function IsiDocumentsTab({ project, isManager, uploadIsiDocSlot, removeIsiDocSlo
             );
           }
 
-          const isDone = !!slot.file;
+          const hasFile = !!slot.file;
+          const hasValidUrl = !!slot.file?.url && slot.file.url !== "null";
+          const isDone = hasFile;
           return (
             <div key={slot.id}
               className={`border-b border-gray-50 last:border-0 transition ${isDone ? "bg-emerald-50/30" : "hover:bg-gray-50/50"}`}>
@@ -561,15 +563,23 @@ function IsiDocumentsTab({ project, isManager, uploadIsiDocSlot, removeIsiDocSlo
                 <div className="flex items-center gap-1.5 flex-shrink-0">
                   {isDone ? (
                     <>
-                      <a href={slot.file.url} target="_blank" rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-600 text-xs font-semibold hover:bg-blue-100 transition cursor-pointer">
-                        <Eye size={12} /> View
-                      </a>
-                      <a href={slot.file.url} download target="_blank" rel="noopener noreferrer"
-                        className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition cursor-pointer" title="Download">
-                        <Download size={13} />
-                      </a>
-                      <label className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition cursor-pointer relative" title="Replace">
+                      {hasValidUrl ? (
+                        <>
+                          <a href={slot.file.url} target="_blank" rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-600 text-xs font-semibold hover:bg-blue-100 transition cursor-pointer">
+                            <Eye size={12} /> View
+                          </a>
+                          <a href={slot.file.url} download target="_blank" rel="noopener noreferrer"
+                            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition cursor-pointer" title="Download">
+                            <Download size={13} />
+                          </a>
+                        </>
+                      ) : (
+                        <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded font-semibold">
+                          Re-upload needed
+                        </span>
+                      )}
+                      <label className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition cursor-pointer relative" title="Replace file">
                         <Upload size={13} />
                         <input type="file" className="absolute inset-0 opacity-0 cursor-pointer"
                           disabled={uploadingSlot === slot.id}
@@ -1163,10 +1173,21 @@ function CalibrationDocs({ project, isManager, addCalibrationDoc, removeCalibrat
                     </span>
                   </div>
                   <div className="pl-7">
-                    <a href={doc.file.url} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline flex items-center gap-1">
-                      <Eye size={12}/> {doc.file.name}
-                    </a>
-                    <p className="text-[10px] text-gray-400 mt-1">Uploaded {fmtDate(doc.file.uploadedAt)} by {doc.file.uploadedBy}</p>
+                    {doc.file?.url && doc.file.url !== "null" ? (
+                      <div className="flex items-center gap-2">
+                        <a href={doc.file.url} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline flex items-center gap-1 font-medium">
+                          <Eye size={12}/> {doc.file.name}
+                        </a>
+                        <a href={doc.file.url} download target="_blank" rel="noopener noreferrer" className="p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition cursor-pointer" title="Download">
+                          <Download size={12} />
+                        </a>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-amber-600 font-medium">
+                        ⚠️ {doc.file?.name || "File"} (Re-upload required)
+                      </span>
+                    )}
+                    <p className="text-[10px] text-gray-400 mt-1">Uploaded {fmtDate(doc.file?.uploadedAt)} by {doc.file?.uploadedBy || "Unknown"}</p>
                   </div>
                 </div>
                 {isManager && (
@@ -1231,6 +1252,23 @@ export default function ProjectDetailPage({ params }) {
   const [sendingComment, setSendingComment] = useState(false);
   const [toast, setToast]             = useState(null);
   const [showEdit, setShowEdit]       = useState(false);
+  const [generalUploading, setGeneralUploading] = useState(false);
+  const [generalProgress, setGeneralProgress] = useState(0);
+
+  const handleGeneralUpload = async (file) => {
+    if (!file) return;
+    setGeneralUploading(true);
+    setGeneralProgress(0);
+    try {
+      await uploadDocument(file, (pct) => setGeneralProgress(pct));
+      showToast("Document uploaded successfully");
+    } catch (err) {
+      showToast("Upload failed: " + err.message, "error");
+    } finally {
+      setGeneralUploading(false);
+      setGeneralProgress(0);
+    }
+  };
   
   const [activeCode, setActiveCode] = useState(() => {
     const codes = project?.isCodes || [];
@@ -1615,42 +1653,65 @@ export default function ProjectDetailPage({ params }) {
 
         {currentTab === "documents" && !usesStages && (
           <div className="space-y-4">
-            <label className="relative flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-2xl p-8 text-center cursor-pointer hover:border-gray-300 bg-white transition">
-              <Upload size={28} className="text-gray-300 mb-3" />
-              <p className="text-sm font-semibold text-gray-700">Click or drop to upload</p>
+            <label className={`relative flex flex-col items-center justify-center border-2 border-dashed rounded-2xl p-8 text-center transition ${generalUploading ? 'border-blue-400 bg-blue-50/20 cursor-wait' : 'border-gray-200 hover:border-gray-300 bg-white cursor-pointer'}`}>
+              <Upload size={28} className={generalUploading ? "text-blue-500 animate-bounce mb-3" : "text-gray-300 mb-3"} />
+              <p className="text-sm font-semibold text-gray-700">
+                {generalUploading ? `Uploading document (${generalProgress}%)…` : "Click or drop to upload"}
+              </p>
               <p className="text-xs text-gray-400 mt-1">PDF, Word, Excel, Images — any type</p>
+              {generalUploading && (
+                <div className="w-48 h-1.5 bg-gray-100 rounded-full overflow-hidden mt-3">
+                  <div className="h-full bg-blue-500 rounded-full transition-all" style={{ width: `${generalProgress}%` }} />
+                </div>
+              )}
               <input type="file" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                onChange={e => { if (e.target.files[0]) uploadDocument(e.target.files[0], () => {}); e.target.value = ""; }} />
+                disabled={generalUploading}
+                onChange={e => { if (e.target.files[0]) handleGeneralUpload(e.target.files[0]); e.target.value = ""; }} />
             </label>
             {(project.documents || []).length === 0 ? (
               <EmptyState icon={FolderOpen} title="No documents uploaded yet" />
             ) : (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm divide-y divide-gray-50">
-                {(project.documents || []).map((doc, idx) => (
-                  <div key={idx} className="flex items-center gap-4 px-5 py-4 hover:bg-gray-50 transition group">
-                    <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
-                      <FileTypeIcon name={doc.name} />
+                {(project.documents || []).map((doc, idx) => {
+                  const hasValidUrl = !!doc.url && doc.url !== "null";
+                  return (
+                    <div key={idx} className="flex items-center gap-4 px-5 py-4 hover:bg-gray-50 transition">
+                      <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
+                        <FileTypeIcon name={doc.name} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-gray-900 truncate">{doc.name}</p>
+                        <p className="text-xs text-gray-400 mt-0.5">
+                          {doc.uploadedBy} · {fmtDate(doc.uploadedAt)}{doc.size ? ` · ${(doc.size / 1024).toFixed(0)} KB` : ""}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {hasValidUrl ? (
+                          <>
+                            <a href={doc.url} target="_blank" rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-600 text-xs font-semibold hover:bg-blue-100 transition cursor-pointer">
+                              <Eye size={12} /> View
+                            </a>
+                            <a href={doc.url} download target="_blank" rel="noopener noreferrer"
+                              className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition cursor-pointer" title="Download">
+                              <Download size={14} />
+                            </a>
+                          </>
+                        ) : (
+                          <span className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded font-semibold">
+                            Missing URL
+                          </span>
+                        )}
+                        {isManager && (
+                          <button onClick={() => { if (confirm(`Delete "${doc.name}"?`)) deleteDocument(doc); }}
+                            className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition cursor-pointer" title="Delete">
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-gray-900 truncate">{doc.name}</p>
-                      <p className="text-xs text-gray-400 mt-0.5">
-                        {doc.uploadedBy} · {fmtDate(doc.uploadedAt)}{doc.size ? ` · ${(doc.size / 1024).toFixed(0)} KB` : ""}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition">
-                      <a href={doc.url} target="_blank" rel="noopener noreferrer"
-                        className="p-2 rounded-xl hover:bg-blue-50 text-gray-400 hover:text-blue-600 transition cursor-pointer">
-                        <Download size={16} />
-                      </a>
-                      {isManager && (
-                        <button onClick={() => { if (confirm(`Delete "${doc.name}"?`)) deleteDocument(doc); }}
-                          className="p-2 rounded-xl hover:bg-red-50 text-gray-400 hover:text-red-500 transition cursor-pointer">
-                          <Trash2 size={16} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

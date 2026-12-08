@@ -41,7 +41,7 @@ export default function Sidebar() {
 
       {/* Sidebar Panel */}
       <aside 
-        className={`fixed top-0 left-0 h-screen w-64 bg-slate-50 flex flex-col z-50 border-r border-slate-200 shadow-[4px_0_28px_rgba(0,0,0,0.07)] transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] font-sans ${open ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed top-0 left-0 h-screen w-64 bg-white flex flex-col z-50 border-r border-slate-200 shadow-[4px_0_28px_rgba(0,0,0,0.07)] transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] font-sans ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
         {/* Brand */}
         <div className="flex items-center justify-between pt-5 pb-4 px-4 border-b border-slate-200">
@@ -65,45 +65,45 @@ export default function Sidebar() {
         </div>
 
         {/* Search */}
-        <div className="pt-3 px-3 pb-2.5">
-          <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg py-2 px-3 transition-all focus-within:border-sky-600 focus-within:bg-white">
+        <div className="pt-3 px-3 pb-3 border-b border-slate-200/80">
+          <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 transition-all focus-within:border-[#1e657f] focus-within:bg-white">
             <Search size={13} className="text-slate-400 shrink-0" />
             <input 
-              className="border-none outline-none bg-transparent text-[13px] text-slate-700 w-full font-sans placeholder-slate-500" 
+              className="border-none outline-none bg-transparent text-[13px] font-medium text-slate-900 w-full font-sans placeholder-slate-500" 
               placeholder="Search..." 
             />
           </div>
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 py-1.5 px-2 overflow-y-auto overflow-x-hidden [&::-webkit-scrollbar]:w-[3px] [&::-webkit-scrollbar-thumb]:bg-slate-200 [&::-webkit-scrollbar-thumb]:rounded-full">
+        <nav className="flex-1 overflow-y-auto overflow-x-hidden [&::-webkit-scrollbar]:w-[3px] [&::-webkit-scrollbar-thumb]:bg-slate-200 [&::-webkit-scrollbar-thumb]:rounded-full">
           {menuItems.map((item, index) => {
             const Icon = item.icon;
             const isActive = pathname === item.path || pathname.startsWith(item.path + "/");
-            const showDivider = item.path === "/settings" && index > 0;
             return (
-              <div key={index}>
-                {showDivider && <div className="h-px bg-slate-200 mx-1 mt-1.5 mb-2" />}
-                <Link
-                  href={item.path}
-                  onClick={() => setOpen(false)}
-                  className={`flex items-center gap-2.5 py-2 px-2.5 rounded-lg text-[13px] font-medium transition-all mb-[1px] relative group ${isActive ? "bg-sky-50 text-sky-700 font-semibold" : "text-slate-700 hover:bg-slate-200 hover:text-slate-900"}`}
-                >
-                  <Icon 
-                    size={16} 
-                    className={`shrink-0 transition-colors ${isActive ? "text-sky-600" : "text-slate-500 group-hover:text-slate-700"}`} 
-                  />
-                  <span className="flex-1 whitespace-nowrap overflow-hidden text-ellipsis">{item.name}</span>
-                  {isActive && <div className="w-[3px] h-3.5 rounded-sm bg-sky-600 shrink-0" />}
-                </Link>
-              </div>
+              <Link
+                key={index}
+                href={item.path}
+                onClick={() => setOpen(false)}
+                className={`flex items-center gap-3 py-3 px-4 text-[13.5px] transition-colors border-b border-slate-200/75 group ${
+                  isActive
+                    ? "bg-[#1e657f] text-white font-semibold"
+                    : "text-slate-800 font-medium hover:bg-[#1e657f]/10 hover:text-[#1e657f]"
+                }`}
+              >
+                <Icon 
+                  size={17} 
+                  className={`shrink-0 transition-colors ${isActive ? "text-white" : "text-[#1e657f] group-hover:text-[#1e657f]"}`} 
+                />
+                <span className="flex-1 whitespace-nowrap overflow-hidden text-ellipsis">{item.name}</span>
+              </Link>
             );
           })}
         </nav>
 
         {/* Footer */}
         <div className="py-3 px-4 border-t border-slate-200">
-          <p className="text-[10px] text-slate-400 text-center tracking-[0.2px]">© 2026 A N Global Services Private Limited</p>
+          <p className="text-[10.5px] font-medium text-slate-500 text-center tracking-[0.2px]">© 2026 A N Global Services Private Limited</p>
         </div>
       </aside>
     </>

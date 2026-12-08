@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   Plus, Search, FolderOpen, CheckCircle2,
   AlertTriangle, TrendingUp, ChevronRight, Users, Calendar, Award,
-  ChevronLeft, RefreshCw, Building2
+  ChevronLeft, RefreshCw, Building2, Phone, Layers
 } from "lucide-react";
 
 import { useProjects } from "@/hooks/useProjects";
@@ -18,7 +18,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import CreateProjectModal from "./CreateProjectModal";
 
-const PAGE_SIZE = 16;
+const PAGE_SIZE = 15;
 
 const STATUS_CONFIG = {
   in_progress: { label: "Running",   cls: "bg-blue-100 text-blue-700 border-blue-200 border" },
@@ -78,73 +78,125 @@ function ProjectCard({ project, onClick }) {
   const certExpired = certDate && certDate <= now;
   const certNearExpiry = certDate && !certExpired && certDate <= thresholdDate;
 
+  const showClient =
+    !!project.clientName?.trim() &&
+    project.clientName.trim().toLowerCase() !== (project.projectName || "").trim().toLowerCase();
+
+  const isCodeText =
+    project.isCodes && project.isCodes.length > 0
+      ? project.isCodes.map(c => c.code).filter(Boolean).join(", ")
+      : project.isCode || "";
+
+  const stages =
+    project.isCodes && project.isCodes.length > 0
+      ? (project.isCodes[0]?.stages || [])
+      : (project.isiStages || []);
+  const currentStage = stages.find(s => s.steps?.some(st => !st.done));
+
   return (
-    <div onClick={onClick}
-      className={`bg-white rounded-xl border transition-all duration-200 cursor-pointer group flex flex-col ${isDone ? "border-gray-200 hover:border-emerald-300 hover:shadow-sm" : "border-gray-200 hover:border-gray-300 hover:shadow-md"}`}>
-      <div className="p-4 flex flex-col flex-1">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-2 mb-1.5">
-          <div className="flex items-center gap-2">
-            <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${isDone ? "bg-emerald-50 border border-emerald-100" : "bg-gray-50 border border-gray-100"}`}>
-              {isDone ? <Award size={14} className="text-emerald-600" /> : <FolderOpen size={14} className="text-gray-600" />}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider font-mono bg-gray-50 px-1.5 py-0.5 rounded border border-gray-100">{project.id}</span>
-              </div>
-              <p className="text-[14px] font-bold text-gray-900 leading-tight truncate group-hover:text-blue-600 transition-colors">{project.projectName}</p>
-            </div>
+    <div
+      onClick={onClick}
+      className={`min-w-0 bg-white rounded-2xl border overflow-hidden transition-all duration-200 cursor-pointer group flex flex-col shadow-xs ${
+        isDone
+          ? "border-gray-200/90 hover:border-emerald-300 hover:shadow-md"
+          : isOverdue
+          ? "border-red-200/80 hover:border-red-300 hover:shadow-md"
+          : "border-gray-200/90 hover:border-blue-300 hover:shadow-md"
+      }`}
+    >
+      <div className="p-3 flex flex-col flex-1 min-w-0">
+        {/* Top Row: ID + Service Type on left, Status on right */}
+        <div className="flex items-center justify-between gap-1.5 mb-2 min-w-0">
+          <div className="flex items-center gap-1 min-w-0">
+            <span className="text-[10px] font-bold text-gray-800 font-mono bg-gray-100 px-1.5 py-0.5 rounded border border-gray-200/80 flex-shrink-0">
+              {project.id}
+            </span>
+            <Badge label={typeConfig.label} colorClass={typeConfig.color} />
           </div>
-        </div>
-
-        {/* Client */}
-        <p className="text-xs text-gray-600 mb-3 flex items-center gap-1.5 truncate">
-          <Building2 size={12} className="text-gray-400 flex-shrink-0" />
-          <span className="truncate font-medium">{project.clientName}</span>
-        </p>
-
-        {/* Badges */}
-        <div className="flex flex-wrap gap-1 mb-2">
-          <Badge label={typeConfig.label} colorClass={typeConfig.color} />
           <Badge label={statusConfig.label} colorClass={statusConfig.cls} />
-          {certExpired && (
-            <span className="inline-flex items-center gap-1 text-[9px] font-bold bg-red-100 text-red-700 border border-red-200 px-1.5 py-0.5 rounded-md animate-pulse">
-              <RefreshCw size={8} /> CERTIFICATE EXPIRED
-            </span>
-          )}
-          {certNearExpiry && !certExpired && (
-            <span className="inline-flex items-center gap-1 text-[9px] font-bold bg-amber-100 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded-md animate-pulse">
-              <RefreshCw size={8} /> Renewal Due
-            </span>
+        </div>
+
+        {/* Project Name & Client (only show client if different from project name) */}
+        <div className="mb-2 min-w-0">
+          <h3 className="text-[13.5px] font-bold text-gray-900 leading-snug line-clamp-2 break-words group-hover:text-blue-600 transition-colors">
+            {project.projectName}
+          </h3>
+          {showClient && (
+            <p className="text-[11px] text-gray-600 mt-0.5 flex items-center gap-1 min-w-0">
+              <Building2 size={11} className="text-gray-400 flex-shrink-0" />
+              <span className="truncate font-medium">{project.clientName}</span>
+            </p>
           )}
         </div>
 
-        {/* Progress */}
+        {/* Essential Project Details (IS Code, Current Stage, Contact, Cert Expiry) */}
+        <div className="space-y-1 mb-2.5 min-w-0">
+          {isCodeText && (
+            <p className="text-[11px] text-indigo-700 font-semibold truncate flex items-center gap-1">
+              <Layers size={11} className="text-indigo-500 flex-shrink-0" />
+              <span className="truncate">{isCodeText}</span>
+            </p>
+          )}
+          {currentStage && !isDone && (
+            <p className="text-[11px] text-gray-600 truncate">
+              <span className="font-semibold text-gray-700">Stage:</span> {currentStage.label}
+            </p>
+          )}
+          {project.phone && (
+            <p className="text-[11px] text-gray-600 truncate flex items-center gap-1">
+              <Phone size={10} className="text-gray-400 flex-shrink-0" />
+              <span className="truncate font-medium">{project.phone}</span>
+            </p>
+          )}
+          {(certExpired || certNearExpiry) && (
+            <div className="pt-0.5">
+              {certExpired ? (
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-red-50 text-red-700 border border-red-200 px-1.5 py-0.5 rounded">
+                  <RefreshCw size={9} /> Certificate Expired
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded">
+                  <RefreshCw size={9} /> Renewal Due
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Compact Progress Bar */}
         {total > 0 && (
-          <div className="mt-1">
-            <ProgressBar
-              progress={pct}
-              label={`${done}/${total} steps`}
-            />
+          <div className="mt-auto pt-1">
+            <div className="flex items-center justify-between text-[11px] mb-1">
+              <span className="font-semibold text-gray-600">{done} / {total} steps</span>
+              <span className={`font-bold ${pct === 100 ? "text-emerald-600" : "text-gray-900"}`}>{pct}%</span>
+            </div>
+            <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  pct === 100 ? "bg-emerald-500" : "bg-blue-600"
+                }`}
+                style={{ width: `${pct}%` }}
+              />
+            </div>
           </div>
         )}
+      </div>
 
-        {/* Footer */}
-        <div className="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-[11px] text-gray-500 font-medium">
-            <Calendar size={12} className="text-gray-400" />
-            {formatDate(project.dueDate)}
-          </div>
-          {project.assignedToNames?.length > 0 && (
-            <div className="flex items-center gap-1.5 text-[11px] text-gray-500 font-medium">
-              <Users size={12} className="text-gray-400" />
-              <span className="truncate max-w-[90px]">
-                {project.assignedToNames.slice(0, 2).join(", ")}
-                {project.assignedToNames.length > 2 && ` +${project.assignedToNames.length - 2}`}
-              </span>
-            </div>
-          )}
+      {/* Subtle Tinted Footer */}
+      <div className="bg-gray-50/80 px-3 py-2 border-t border-gray-100 flex items-center justify-between gap-2 text-[10.5px] font-semibold text-gray-700">
+        <div className="flex items-center gap-1 min-w-0">
+          <Calendar size={11} className="text-gray-500 flex-shrink-0" />
+          <span className="truncate">{formatDate(project.dueDate)}</span>
         </div>
+        {project.assignedToNames?.length > 0 && (
+          <div className="flex items-center gap-1 min-w-0">
+            <Users size={11} className="text-gray-500 flex-shrink-0" />
+            <span className="truncate max-w-[95px]">
+              {project.assignedToNames.slice(0, 2).join(", ")}
+              {project.assignedToNames.length > 2 && ` +${project.assignedToNames.length - 2}`}
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -216,61 +268,72 @@ export default function ProjectsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3 sm:p-4 " style={{ fontFamily: "Inter, sans-serif" }}>
-      <div className="max-w-[1400px] mx-auto space-y-4">
+    <div className="min-h-screen bg-gray-50/80 p-3 sm:p-4" style={{ fontFamily: "Inter, sans-serif" }}>
+      <div className="max-w-[1440px] mx-auto space-y-3">
 
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-               Certification Projects
-            </h1>
-            <p className="text-xs text-gray-500 mt-0.5 hidden sm:block">Manage ISI, FMCS, Hallmarking &amp; BIS CRS certification projects</p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 flex-shrink-0">
+              <FolderOpen size={18} />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-gray-900 leading-tight">
+                Certification Projects
+              </h1>
+              <p className="text-xs font-medium text-gray-600 hidden sm:block">Manage ISI, FMCS, Hallmarking &amp; BIS CRS certification projects</p>
+            </div>
           </div>
           {isManager && (
             <button onClick={() => setShowCreate(true)}
-              className="flex items-center justify-center gap-1.5 px-3 py-2 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition shadow-sm cursor-pointer w-full sm:w-auto">
-              <Plus size={13} /> New Project
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-700 transition shadow-sm cursor-pointer w-full sm:w-auto">
+              <Plus size={14} /> New Project
             </button>
           )}
         </div>
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <KpiCard icon={FolderOpen}    label="Total Projects" value={projects.length}          colorClass="bg-blue-100 text-blue-600" />
-          <KpiCard icon={TrendingUp}    label="Active"         value={activeProjects.length}    colorClass="bg-indigo-100 text-indigo-600" />
-          <KpiCard icon={CheckCircle2}  label="Completed"      value={completedProjects.length} colorClass="bg-emerald-100 text-emerald-600" />
-          <KpiCard icon={AlertTriangle} label="Overdue"        value={overdueProjects.length}   colorClass="bg-red-100 text-red-600" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <KpiCard compact icon={FolderOpen}    label="Total Projects" value={projects.length}          colorClass="bg-blue-100 text-blue-600" />
+          <KpiCard compact icon={TrendingUp}    label="Active"         value={activeProjects.length}    colorClass="bg-indigo-100 text-indigo-600" />
+          <KpiCard compact icon={CheckCircle2}  label="Completed"      value={completedProjects.length} colorClass="bg-emerald-100 text-emerald-600" />
+          <KpiCard compact icon={AlertTriangle} label="Overdue"        value={overdueProjects.length}   colorClass="bg-red-100 text-red-600" />
         </div>
 
-        {/* Service Type Tabs - Underline Style */}
-        <div className="flex gap-4 overflow-x-auto no-scrollbar border-b border-gray-200">
-          {[{ key: "", label: "All" }, ...Object.entries(SERVICE_TYPES).map(([k, v]) => ({ key: k, label: v.label }))].map(({ key, label }) => (
-            <button key={key} onClick={() => handleFilter("serviceType", key)}
-              className={`whitespace-nowrap px-1 py-2.5 text-[13px] font-bold transition cursor-pointer border-b-2 ${filters.serviceType === key ? "border-gray-900 text-gray-900" : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"}`}>
-              {label}{key && stats?.byType?.[key] !== undefined ? ` (${stats.byType[key]})` : ""}
-            </button>
-          ))}
-        </div>
-
-        {/* Filters */}
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-3 flex flex-wrap gap-2 items-center">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
-            <input type="text" placeholder="Search by project name or client..."
-              value={filters.search} onChange={e => handleFilter("search", e.target.value)}
-              className="w-full pl-8 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
+        {/* Service Type Tabs + Filters */}
+        <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-2.5 space-y-2">
+          <div className="inline-flex items-center gap-1 p-1 bg-gray-100/90 border border-gray-200/70 rounded-xl overflow-x-auto max-w-full">
+            {[{ key: "", label: "All" }, ...Object.entries(SERVICE_TYPES).map(([k, v]) => ({ key: k, label: v.label }))].map(({ key, label }) => {
+              const isActive = filters.serviceType === key;
+              return (
+                <button key={key} onClick={() => handleFilter("serviceType", key)}
+                  className={`whitespace-nowrap px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    isActive ? "bg-white text-gray-900 shadow-xs ring-1 ring-gray-200/80" : "text-gray-600 hover:text-gray-900 hover:bg-white/50"
+                  }`}>
+                  {label}{key && stats?.byType?.[key] !== undefined ? ` (${stats.byType[key]})` : ""}
+                </button>
+              );
+            })}
           </div>
-          <select value={filters.status} onChange={e => handleFilter("status", e.target.value)}
-            className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-700 focus:outline-none cursor-pointer">
-            <option value="">All Statuses</option>
-            {STATUS_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-          </select>
-          {(filters.search || filters.status) && (
-            <button
-              className="text-xs text-gray-500 hover:text-gray-900 font-medium cursor-pointer"
-              onClick={() => { setFilters(f => ({ ...f, search: "", status: "" })); setActivePage(1); setCompletedPage(1); }}>Clear</button>
-          )}
+
+          <div className="flex flex-wrap gap-2 items-center">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={14} />
+              <input type="text" placeholder="Search by project name or client..."
+                value={filters.search} onChange={e => handleFilter("search", e.target.value)}
+                className="w-full pl-9 pr-3 py-1.5 bg-gray-50/70 border border-gray-200 rounded-xl text-xs font-medium text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition" />
+            </div>
+            <select value={filters.status} onChange={e => handleFilter("status", e.target.value)}
+              className="px-3 py-1.5 bg-gray-50/70 border border-gray-200 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer">
+              <option value="">All Statuses</option>
+              {STATUS_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+            </select>
+            {(filters.search || filters.status) && (
+              <button
+                className="px-2.5 py-1.5 text-xs text-gray-700 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 rounded-xl font-bold cursor-pointer transition"
+                onClick={() => { setFilters(f => ({ ...f, search: "", status: "" })); setActivePage(1); setCompletedPage(1); }}>Clear</button>
+            )}
+          </div>
         </div>
 
         {/* Projects List */}
@@ -280,12 +343,14 @@ export default function ProjectsPage() {
           <EmptyState icon={FolderOpen} title="No projects found"
             description={isManager ? "Click \"New Project\" to create one." : "No projects assigned to you yet."} />
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-4">
             {/* Active Projects */}
             {activeProjects.length > 0 && (
               <div>
-                <h2 className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <TrendingUp size={12} /> Active Projects ({activeProjects.length})
+                <h2 className="text-xs font-bold text-gray-800 uppercase tracking-wider mb-2 flex items-center gap-2">
+                  <TrendingUp size={13} className="text-blue-600" />
+                  <span>Active Projects</span>
+                  <span className="bg-blue-50 text-blue-700 border border-blue-200/70 px-2 py-0.5 rounded-full text-[10px] font-bold">{activeProjects.length}</span>
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                   {activeSlice.map(project => (
@@ -304,8 +369,10 @@ export default function ProjectsPage() {
 
             {completedProjects.length > 0 && (
               <div>
-                <h2 className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <Award size={12} /> Completed Projects ({completedProjects.length})
+                <h2 className="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2 flex items-center gap-2">
+                  <Award size={13} className="text-emerald-600" />
+                  <span>Completed Projects</span>
+                  <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/70 px-2 py-0.5 rounded-full text-[10px] font-bold">{completedProjects.length}</span>
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                   {completedSlice.map(project => (
