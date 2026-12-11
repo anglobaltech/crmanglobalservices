@@ -3363,6 +3363,943 @@ function HallmarkingChallanDebitMemoDoc({ fields }) {
   );
 }
 
+function HallmarkingSampleEnvelopeTestReportDoc({ fields }) {
+  const f = fields;
+  return (
+    <div className="doc-body font-serif text-[13px] text-gray-900" style={{ lineHeight: "1.6" }}>
+      <h2 style={{ textAlign: "center", fontWeight: "bold", textDecoration: "underline", fontSize: "15px", marginBottom: "42px", letterSpacing: "0.03em", textTransform: "uppercase" }}>
+        SAMPLE ENVELOPE/TEST REPORT
+      </h2>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "36px 24px", fontWeight: "bold", fontSize: "13px", marginBottom: "64px" }}>
+        <div>
+          1. &nbsp;&nbsp; JOB CARD NO. {f.jobCardNo ? <span className="doc-field">{f.jobCardNo}</span> : "________________"}
+        </div>
+        <div>
+          2. &nbsp;&nbsp;&nbsp;&nbsp; DATE {f.date ? <span className="doc-field">{f.date}</span> : "______________________"}
+        </div>
+
+        <div>
+          3. &nbsp;&nbsp; DESCRIPTION (ITEMS) {f.description ? <span className="doc-field">{f.description}</span> : "___________"}
+        </div>
+        <div>
+          4. &nbsp;&nbsp;&nbsp;&nbsp; CODE <span style={{ fontSize: "11px" }}>(G/W, Sampling method, Items)</span>{" "}
+          {f.code ? <span className="doc-field">{f.code}</span> : "__________"}
+        </div>
+
+        <div>
+          5. INITIAL WT OF SCRAPING {f.initialWeight ? <span className="doc-field">{f.initialWeight}</span> : "______"}
+        </div>
+        <div>
+          6. FINAL WT. RETURN/CORNET)+BALANCE SAMPLE{" "}
+          {f.finalWeight ? <span className="doc-field">{f.finalWeight}</span> : "____________________________"}
+        </div>
+
+        <div style={{ gridColumn: "span 2" }}>
+          7. &nbsp;&nbsp;&nbsp; FINENESS {f.fineness ? <span className="doc-field">{f.fineness}</span> : "_____________________"}
+        </div>
+      </div>
+
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "42px", paddingRight: "90px", fontWeight: "bold", fontSize: "13px" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "42px" }}>
+          <div>SIGNATURE OF SAMPLER</div>
+          <div>SIGNATURE OF ASSAY MASTER</div>
+        </div>
+      </div>
+
+      <p style={{ fontWeight: "bold", fontSize: "11px" }}>
+        (Sl No 1, 2, 3, 4 &amp; 5 by Sampler, rest by Assay Master)
+      </p>
+    </div>
+  );
+}
+
+function HallmarkingSamplingScrappingMethodDoc() {
+  return (
+    <div className="doc-body font-serif text-[12.5px] text-gray-900" style={{ lineHeight: "1.45" }}>
+      <div style={{ textAlign: "center", fontWeight: "bold", textDecoration: "underline", marginBottom: "18px" }}>
+        <div style={{ fontSize: "15px", letterSpacing: "0.02em", textTransform: "uppercase" }}>
+          FOR SAMPLING BY SCRAPPING METHOD
+        </div>
+        <div style={{ fontSize: "14px", marginTop: "2px", textTransform: "uppercase" }}>
+          (ANNEXURE E)
+        </div>
+      </div>
+
+      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px", tableLayout: "fixed" }}>
+        <thead>
+          <tr>
+            <th style={{ border: "1px solid #333", padding: "8px 6px", textAlign: "center", verticalAlign: "top", fontWeight: "bold", width: "19%" }}>
+              Items
+            </th>
+            <th style={{ border: "1px solid #333", padding: "8px 6px", textAlign: "left", verticalAlign: "top", fontWeight: "bold", width: "20%" }}>
+              Lot Size<br />in piece
+            </th>
+            <th style={{ border: "1px solid #333", padding: "8px 6px", textAlign: "left", verticalAlign: "top", fontWeight: "bold", width: "21%" }}>
+              Sampling By<br />Scrapping<br />/Drilling Min %
+            </th>
+            <th style={{ border: "1px solid #333", padding: "8px 6px", textAlign: "left", verticalAlign: "top", fontWeight: "bold", width: "20%" }}>
+              Sampling by<br />Cutting Min
+            </th>
+            <th style={{ border: "1px solid #333", padding: "8px 6px", textAlign: "left", verticalAlign: "top", fontWeight: "bold", width: "20%" }}>
+              Recommended<br />Minimum Assay
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td rowSpan={3} style={{ border: "1px solid #333", padding: "8px 6px", textAlign: "center", verticalAlign: "middle", fontWeight: "bold" }}>
+              Jewellery
+            </td>
+            <td style={{ border: "1px solid #333", padding: "14px 6px", textAlign: "center" }}>1-40</td>
+            <td style={{ border: "1px solid #333", padding: "14px 6px", textAlign: "center" }}>10</td>
+            <td style={{ border: "1px solid #333", padding: "14px 6px", textAlign: "center" }}>1</td>
+            <td style={{ border: "1px solid #333", padding: "14px 6px", textAlign: "center" }}>1</td>
+          </tr>
+          <tr>
+            <td style={{ border: "1px solid #333", padding: "14px 6px", textAlign: "center" }}>41-280</td>
+            <td style={{ border: "1px solid #333", padding: "14px 6px", textAlign: "center" }}>10</td>
+            <td style={{ border: "1px solid #333", padding: "14px 6px", textAlign: "center" }}>2</td>
+            <td style={{ border: "1px solid #333", padding: "14px 6px", textAlign: "center" }}>2</td>
+          </tr>
+          <tr>
+            <td style={{ border: "1px solid #333", padding: "22px 6px", textAlign: "center" }}>281 and above</td>
+            <td style={{ border: "1px solid #333", padding: "22px 6px", textAlign: "center" }}>10</td>
+            <td style={{ border: "1px solid #333", padding: "22px 6px", textAlign: "center" }}>One additional for<br />every 100 pieces</td>
+            <td style={{ border: "1px solid #333", padding: "22px 6px", textAlign: "center" }}>One additional for<br />every 100 pieces</td>
+          </tr>
+          <tr>
+            <td rowSpan={2} style={{ border: "1px solid #333", padding: "8px 6px", textAlign: "center", verticalAlign: "middle", fontWeight: "bold" }}>
+              Artefacts
+            </td>
+            <td style={{ border: "1px solid #333", padding: "22px 6px", textAlign: "center" }}>1-500</td>
+            <td style={{ border: "1px solid #333", padding: "22px 6px", textAlign: "center", fontWeight: "bold" }}>..............</td>
+            <td style={{ border: "1px solid #333", padding: "22px 6px", textAlign: "center" }}>One Sample for<br />every 100 pieces</td>
+            <td style={{ border: "1px solid #333", padding: "22px 6px", textAlign: "center" }}>One for every 100<br />pieces</td>
+          </tr>
+          <tr>
+            <td style={{ border: "1px solid #333", padding: "18px 6px", textAlign: "center" }}>501 and above</td>
+            <td style={{ border: "1px solid #333", padding: "18px 6px", textAlign: "center", fontWeight: "bold" }}>..............</td>
+            <td style={{ border: "1px solid #333", padding: "18px 6px", textAlign: "center" }}>One additional<br />after 250 pieces</td>
+            <td style={{ border: "1px solid #333", padding: "18px 6px", textAlign: "center" }}>One addition after<br />every 250 pieces</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function HallmarkingStockRegisterPreciousMetalDoc({ fields }) {
+  const f = fields;
+  const totalRows = typeof f.totalRows === "number" ? f.totalRows : 20;
+  const rows = Array.from({ length: totalRows });
+
+  return (
+    <div className="doc-body font-sans text-[10.5px] text-gray-900" style={{ lineHeight: "1.3" }}>
+      <h2 style={{ textAlign: "center", fontWeight: "bold", textDecoration: "underline", fontSize: "14px", marginBottom: "18px", letterSpacing: "0.02em", textTransform: "uppercase" }}>
+        STOCK REGISTER FORMAT FOR PRECIOUS METAL
+      </h2>
+
+      <div style={{ marginBottom: "14px", fontSize: "12px" }}>
+        NAME OF THE ITEM : {f.itemName ? <span className="doc-field">{f.itemName}</span> : ".........................................."}
+      </div>
+
+      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "10px", tableLayout: "fixed" }}>
+        <thead>
+          <tr>
+            <th style={{ border: "1px solid #333", padding: "5px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "8%" }}>DATE</th>
+            <th style={{ border: "1px solid #333", padding: "5px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "12%" }}>OPENING<br />BALANCE</th>
+            <th style={{ border: "1px solid #333", padding: "5px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "12%" }}>RECEIVED</th>
+            <th style={{ border: "1px solid #333", padding: "5px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "11%" }}>TOTAL</th>
+            <th style={{ border: "1px solid #333", padding: "5px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "11%" }}>ISSUED</th>
+            <th style={{ border: "1px solid #333", padding: "5px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "21%" }}>ISSUED TO</th>
+            <th style={{ border: "1px solid #333", padding: "5px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "12%" }}>CLOSING<br />BALANCE</th>
+            <th style={{ border: "1px solid #333", padding: "5px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "13%" }}>REMARKS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((_, i) => (
+            <tr key={i} style={{ height: "24px" }}>
+              {Array.from({ length: 8 }).map((__, c) => (
+                <td key={c} style={{ border: "1px solid #333", padding: "3px" }} />
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function HallmarkingCustomerOrderRegisterDoc({ fields }) {
+  const f = fields;
+  const totalRows = typeof f.totalRows === "number" ? f.totalRows : 20;
+  const rows = Array.from({ length: totalRows });
+
+  return (
+    <div className="doc-body font-sans text-[10px] text-gray-900" style={{ lineHeight: "1.25" }}>
+      <h2 style={{ textAlign: "center", fontWeight: "bold", textDecoration: "none", fontSize: "14px", marginBottom: "10px", letterSpacing: "0.02em", textTransform: "uppercase" }}>
+        CUSTOMER ORDER REGISTER
+      </h2>
+
+      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "9px", tableLayout: "fixed" }}>
+        <thead>
+          <tr>
+            <th colSpan={7} style={{ border: "1px solid #333", padding: "5px 4px", textAlign: "center", fontWeight: "bold", fontSize: "10.5px" }}>
+              ORDER DETAILS
+            </th>
+            <th colSpan={3} style={{ border: "1px solid #333", padding: "5px 4px", textAlign: "center", fontWeight: "bold", fontSize: "10.5px" }}>
+              DETAILS OF DESPATCH
+            </th>
+          </tr>
+          <tr>
+            <th style={{ border: "1px solid #333", padding: "4px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "5%" }}>S.NO.</th>
+            <th style={{ border: "1px solid #333", padding: "4px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "7%" }}>P.O. NO.</th>
+            <th style={{ border: "1px solid #333", padding: "4px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "15%" }}>PARTY NAME</th>
+            <th style={{ border: "1px solid #333", padding: "4px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "14%" }}>PRODUCT ORDER</th>
+            <th style={{ border: "1px solid #333", padding: "4px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "6%" }}>QTY.</th>
+            <th style={{ border: "1px solid #333", padding: "4px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "9%" }}>DELIVERY<br />DATE</th>
+            <th style={{ border: "1px solid #333", padding: "4px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "10%" }}>EXPECTED<br />DELIVERY<br />DATE</th>
+            <th style={{ border: "1px solid #333", padding: "4px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "9%" }}>DATE OF<br />DESPATCH</th>
+            <th style={{ border: "1px solid #333", padding: "4px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "10%" }}>INVOICE NO.</th>
+            <th style={{ border: "1px solid #333", padding: "4px 2px", textAlign: "center", verticalAlign: "top", fontWeight: "normal", width: "15%" }}>REMARKS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((_, i) => (
+            <tr key={i} style={{ height: "24px" }}>
+              {Array.from({ length: 10 }).map((__, c) => (
+                <td key={c} style={{ border: "1px solid #333", padding: "3px" }} />
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function HallmarkingStockRegisterNitricAcidDoc({ fields }) {
+  const f = fields;
+  const totalRows = typeof f.totalRows === "number" ? f.totalRows : 15;
+  const rows = Array.from({ length: totalRows });
+
+  return (
+    <div className="doc-body font-serif text-[12px] text-gray-900" style={{ lineHeight: "1.4" }}>
+      <div style={{ textAlign: "center", fontWeight: "bold", textDecoration: "underline", marginBottom: "22px" }}>
+        <div style={{ fontSize: "16px", letterSpacing: "0.03em", textTransform: "uppercase" }}>STOCK REGISTER</div>
+        <div style={{ fontSize: "15px", marginTop: "4px", textTransform: "uppercase" }}>(NITRIC ACID)</div>
+      </div>
+
+      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11.5px", tableLayout: "fixed" }}>
+        <thead>
+          <tr>
+            <th style={{ border: "1px solid #333", padding: "7px 4px", textAlign: "center", fontWeight: "normal", width: "12%" }}>Date</th>
+            <th style={{ border: "1px solid #333", padding: "7px 4px", textAlign: "center", fontWeight: "normal", width: "15%" }}>Opening Qty.</th>
+            <th style={{ border: "1px solid #333", padding: "7px 4px", textAlign: "center", fontWeight: "normal", width: "16%" }}>Received Qty.</th>
+            <th style={{ border: "1px solid #333", padding: "7px 4px", textAlign: "center", fontWeight: "normal", width: "10%" }}>Total</th>
+            <th style={{ border: "1px solid #333", padding: "7px 4px", textAlign: "center", fontWeight: "normal", width: "13%" }}>Consumed</th>
+            <th style={{ border: "1px solid #333", padding: "7px 4px", textAlign: "center", fontWeight: "normal", width: "16%" }}>Closing Qty.</th>
+            <th style={{ border: "1px solid #333", padding: "7px 4px", textAlign: "center", fontWeight: "normal", width: "18%" }}>Signature</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((_, i) => (
+            <tr key={i} style={{ height: "32px" }}>
+              {Array.from({ length: 7 }).map((__, c) => (
+                <td key={c} style={{ border: "1px solid #333", padding: "4px" }} />
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function HallmarkingSupplierEvaluationFormDoc({ fields }) {
+  const f = fields;
+  const criteria = [
+    { sn: "1", label: "QUALITY PERFORMANCE", factor: "QR", rating: "40" },
+    { sn: "2", label: "DELIVERY PERFORMANCE", factor: "DR", rating: "30" },
+    { sn: "3", label: "COST/PRICE", factor: "CR", rating: "30" },
+  ];
+
+  return (
+    <div className="doc-body font-sans text-[11.5px] text-gray-900" style={{ lineHeight: "1.45" }}>
+      <h2 style={{ textAlign: "center", fontWeight: "bold", textDecoration: "underline", fontSize: "14px", marginBottom: "14px", letterSpacing: "0.03em", textTransform: "uppercase" }}>
+        SUPPLIER EVALUATION FORM
+      </h2>
+
+      <div style={{ display: "flex", justifyContent: "flex-end", paddingRight: "80px", marginBottom: "10px", fontSize: "11.5px" }}>
+        <span>DATE:- {f.date ? <span className="doc-field">{f.date}</span> : ".........................."}</span>
+      </div>
+
+      <div style={{ marginBottom: "14px", fontSize: "11.5px", lineHeight: "1.9" }}>
+        <div>NAME OF THE SUPPLIER :- {f.supplierName ? <span className="doc-field">{f.supplierName}</span> : "......................................................"}</div>
+        <div>ADDRESS :- {f.address ? <span className="doc-field">{f.address}</span> : ".................................................................."}</div>
+        <div style={{ paddingLeft: "66px" }}>..................................................................</div>
+        <div style={{ marginTop: "6px" }}>ITEM :- {f.item ? <span className="doc-field">{f.item}</span> : "....................................................."}</div>
+      </div>
+
+      <div style={{ marginBottom: "8px", fontSize: "11.5px" }}>EVALUATION CRITERIA :-</div>
+
+      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px", marginBottom: "16px", tableLayout: "fixed" }}>
+        <thead>
+          <tr>
+            <th style={{ border: "1px solid #333", padding: "5px 4px", textAlign: "left", fontWeight: "normal", width: "9%" }}>S.NO.</th>
+            <th style={{ border: "1px solid #333", padding: "5px 6px", textAlign: "left", fontWeight: "normal", width: "30%" }}>PERFORMANCE RATING FOR</th>
+            <th style={{ border: "1px solid #333", padding: "5px 4px", textAlign: "left", fontWeight: "normal", width: "19%" }}>RATING FACTOR</th>
+            <th style={{ border: "1px solid #333", padding: "5px 4px", textAlign: "left", fontWeight: "normal", width: "20%" }}>STANDARD RATING</th>
+            <th style={{ border: "1px solid #333", padding: "5px 4px", textAlign: "left", fontWeight: "normal", width: "22%" }}>SUPPLIER RATING</th>
+          </tr>
+        </thead>
+        <tbody>
+          {criteria.map((c) => (
+            <tr key={c.sn} style={{ height: "34px" }}>
+              <td style={{ border: "1px solid #333", padding: "4px", textAlign: "center" }}>{c.sn}</td>
+              <td style={{ border: "1px solid #333", padding: "4px 6px" }}>{c.label}</td>
+              <td style={{ border: "1px solid #333", padding: "4px", textAlign: "center" }}>{c.factor}</td>
+              <td style={{ border: "1px solid #333", padding: "4px", textAlign: "center" }}>{c.rating}</td>
+              <td style={{ border: "1px solid #333", padding: "4px" }} />
+            </tr>
+          ))}
+          <tr style={{ height: "28px" }}>
+            <td style={{ border: "1px solid #333" }} />
+            <td style={{ border: "1px solid #333" }} />
+            <td style={{ border: "1px solid #333", padding: "4px", textAlign: "center" }}>TOTAL</td>
+            <td style={{ border: "1px solid #333", padding: "4px", textAlign: "center" }}>100</td>
+            <td style={{ border: "1px solid #333" }} />
+          </tr>
+        </tbody>
+      </table>
+
+      <div style={{ fontSize: "11px", lineHeight: "1.6", marginBottom: "14px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
+          <span>Quality Rating (QR) =</span>
+          <span style={{ display: "inline-block", textAlign: "center" }}>
+            <span style={{ display: "block", borderBottom: "1px solid #333", padding: "0 4px" }}>Quantity accepted</span>
+            <span style={{ display: "block", padding: "0 4px" }}>Quantity supplied</span>
+          </span>
+          <span>X &nbsp; 100</span>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
+          <span>Deliver Rating (DR) =</span>
+          <span style={{ display: "inline-block", textAlign: "center" }}>
+            <span style={{ display: "block", borderBottom: "1px solid #333", padding: "0 4px" }}>No. of deliveries made as per schedule</span>
+            <span style={{ display: "block", padding: "0 4px" }}>Total no. of deliveries</span>
+          </span>
+          <span>X &nbsp; 100</span>
+        </div>
+
+        <div>Cost / Price Rating (CR) = Competitive with Market Price</div>
+      </div>
+
+      <div style={{ fontSize: "11px", lineHeight: "1.6", marginBottom: "22px" }}>
+        <div>Decision Model :</div>
+        <div style={{ paddingLeft: "48px" }}>
+          <div>Grading 90 &amp; above = Acceptable</div>
+          <div>Grading 80 &amp; above but below 90 = Kept under review / Hold</div>
+          <div>Grading below 80 = Delete from approved vendor list</div>
+        </div>
+      </div>
+
+      <div style={{ fontSize: "11px", marginBottom: "38px" }}>Action taken if any :</div>
+
+      <div style={{ textAlign: "right", paddingRight: "40px", fontSize: "11px" }}>
+        Signature of Reviewing Authority
+      </div>
+    </div>
+  );
+}
+
+const SUPPLIER_ASSESSMENT_ROWS = [
+  { sn: "1", criteria: "Years of Manufacturing Experience", policy: "Should have reasonable years of business experience but not less than 5 years" },
+  { sn: "2", criteria: "Existing customer base", policy: "A good customer base of reputed companies" },
+  { sn: "3", criteria: "Source: dealers/ manufacturers", policy: "Company's preference in order of: 1-Direct manufacturer 2-Dealer" },
+  { sn: "4", criteria: "Location", policy: "Rajasthan/ Delhi based supplier preferred" },
+  { sn: "5", criteria: "Raw material quality", policy: "Should conform to specification specified by company" },
+  { sn: "6", criteria: "Sales tax Registration", policy: "A must" },
+  { sn: "7", criteria: "Rates competitiveness", policy: "Must be competitive" },
+  { sn: "8", criteria: "Mode of transportation", policy: "Door Service" },
+  { sn: "9", criteria: "Transportation charges", policy: "Company would prefer that Vendor should bear Transportation charges" },
+  { sn: "10", criteria: "Credit facility", policy: "Minimum 30 days" },
+];
+
+function HallmarkingSupplierAssessmentDoc({ fields }) {
+  const f = fields;
+  return (
+    <div className="doc-body font-sans text-[11px] text-gray-900" style={{ lineHeight: "1.35" }}>
+      <h2 style={{ textAlign: "center", fontWeight: "bold", textDecoration: "underline", fontSize: "15px", marginBottom: "10px", letterSpacing: "0.03em", textTransform: "uppercase", fontFamily: "'Times New Roman', serif" }}>
+        SUPPLIER ASSESMENT
+      </h2>
+
+      <div style={{ fontWeight: "bold", fontSize: "12px", marginBottom: "10px", lineHeight: "1.5" }}>
+        <div>Supplier&apos;s Name:- {f.supplierName ? <span className="doc-field">{f.supplierName}</span> : ""}</div>
+        <div>Address:- {f.address ? <span className="doc-field">{f.address}</span> : ""}</div>
+      </div>
+
+      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "10.5px", marginBottom: "14px", tableLayout: "fixed" }}>
+        <thead>
+          <tr>
+            <th style={{ border: "1px solid #333", padding: "4px", textAlign: "left", verticalAlign: "top", fontWeight: "normal", width: "6%" }}>S.<br />No.</th>
+            <th style={{ border: "1px solid #333", padding: "4px 6px", textAlign: "left", verticalAlign: "top", fontWeight: "normal", width: "20%" }}>Qualification<br />Criteria</th>
+            <th style={{ border: "1px solid #333", padding: "4px 6px", textAlign: "left", verticalAlign: "top", fontWeight: "normal", width: "29%" }}>Company Policy /<br />Standard</th>
+            <th style={{ border: "1px solid #333", padding: "4px 6px", textAlign: "left", verticalAlign: "top", fontWeight: "normal", width: "20%" }}>Supplier&apos;s<br />practices<br />/Offer / status</th>
+            <th style={{ border: "1px solid #333", padding: "4px 4px", textAlign: "left", verticalAlign: "top", fontWeight: "normal", width: "12%" }}>Standard<br />Rating</th>
+            <th style={{ border: "1px solid #333", padding: "4px 4px", textAlign: "left", verticalAlign: "top", fontWeight: "normal", width: "13%" }}>Rating<br />assigned<br />to<br />Vendor</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SUPPLIER_ASSESSMENT_ROWS.map((r) => (
+            <tr key={r.sn}>
+              <td style={{ border: "1px solid #333", padding: "4px", verticalAlign: "top" }}>{r.sn}</td>
+              <td style={{ border: "1px solid #333", padding: "4px 6px", verticalAlign: "top" }}>{r.criteria}</td>
+              <td style={{ border: "1px solid #333", padding: "4px 6px", verticalAlign: "top" }}>{r.policy}</td>
+              <td style={{ border: "1px solid #333", padding: "4px" }} />
+              <td style={{ border: "1px solid #333", padding: "4px", textAlign: "center", verticalAlign: "top" }}>10</td>
+              <td style={{ border: "1px solid #333", padding: "4px" }} />
+            </tr>
+          ))}
+          <tr style={{ height: "28px" }}>
+            <td colSpan={4} style={{ border: "1px solid #333", padding: "4px 6px", verticalAlign: "top" }}>Overall rating</td>
+            <td style={{ border: "1px solid #333", padding: "4px", textAlign: "center", verticalAlign: "top" }}>100</td>
+            <td style={{ border: "1px solid #333" }} />
+          </tr>
+        </tbody>
+      </table>
+
+      <div style={{ fontSize: "11.5px", marginBottom: "18px" }}>
+        <div style={{ marginBottom: "10px" }}>Result of evaluation</div>
+        <div style={{ display: "flex", alignItems: "center", gap: "80px", paddingLeft: "12px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+            <span style={{ display: "inline-block", width: "36px", height: "28px", border: "1px solid #333" }} />
+            <span>Acceptable</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+            <span style={{ display: "inline-block", width: "36px", height: "28px", border: "1px solid #333" }} />
+            <span>Not acceptable</span>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ display: "flex", justifyContent: "space-between", paddingRight: "140px", fontSize: "11.5px", marginBottom: "14px" }}>
+        <span>Signature of reviewing authority</span>
+        <span>Date: {f.date ? <span className="doc-field">{f.date}</span> : ""}</span>
+      </div>
+
+      <div style={{ fontFamily: "'Courier New', monospace", fontWeight: "bold", textDecoration: "underline", fontSize: "11.5px" }}>
+        Supplier is acceptable if score is 80 or above
+      </div>
+    </div>
+  );
+}
+
+function HallmarkingTestReportAssayGoldDoc({ fields, letterheadConfig }) {
+  const f = fields;
+  const terms = [
+    "The results relate only to the samples tested.",
+    "All sampling plans and investigations have limitations imposed by limits of sensitivity of test procedures as well as representative nature of samples.",
+    "Laboratory investigations do not conform the final purity of gold but only help in arriving at a conclusion keeping in view the homogeneity of the lot/sample.",
+    "Request for any clarification or request for re-checking must be received in the laboratory within 24 hrs by submitting the same jewellery/artifact/sample.",
+    "Report will not be issued if presence of Platinum group of metals is detected.",
+    "Test results are for information of jewelers and clients only.",
+    "This test Report shall not be reproduced except in full, without written approval from our Assaying and Hallmarking Centre.",
+  ];
+
+  return (
+    <div className="doc-body font-serif text-[11px] text-gray-900" style={{ lineHeight: "1.45" }}>
+      {/* Page 1 */}
+      <h2 style={{ textAlign: "center", fontWeight: "bold", textDecoration: "underline", fontSize: "15px", marginBottom: "18px", letterSpacing: "0.03em", textTransform: "uppercase" }}>
+        TEST REPORT/ASSAY REPORT(GOLD)
+      </h2>
+
+      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "10.5px", tableLayout: "fixed" }}>
+        <tbody>
+          <tr>
+            <td colSpan={4} style={{ border: "1px solid #333", padding: "8px 8px", fontWeight: "bold", lineHeight: "2" }}>
+              <div>Receipt Date :Report No. : {f.receiptDateReportNo ? <span className="doc-field">{f.receiptDateReportNo}</span> : ""}</div>
+              <div>Date of Assaying/Report : {f.assayingDate ? <span className="doc-field">{f.assayingDate}</span> : ""}</div>
+            </td>
+          </tr>
+          <tr style={{ height: "34px" }}>
+            <td style={{ border: "1px solid #333", padding: "5px 6px", fontWeight: "bold", width: "22%", verticalAlign: "top" }}>Name &amp; Address of customer:</td>
+            <td colSpan={3} style={{ border: "1px solid #333", padding: "5px 8px", verticalAlign: "top" }}>
+              {f.customerNameAddress ? <span className="doc-field">{f.customerNameAddress}</span> : ""}
+            </td>
+          </tr>
+          <tr style={{ height: "32px" }}>
+            <td style={{ border: "1px solid #333", padding: "5px 6px", fontWeight: "bold", verticalAlign: "top" }}>Sample details:</td>
+            <td colSpan={3} style={{ border: "1px solid #333", padding: "5px 8px", verticalAlign: "top" }}>
+              {f.sampleDetails ? <span className="doc-field">{f.sampleDetails}</span> : ""}
+            </td>
+          </tr>
+          <tr style={{ height: "32px" }}>
+            <td style={{ border: "1px solid #333", padding: "5px 6px", fontWeight: "bold", verticalAlign: "top" }}>Sample weight in gms:</td>
+            <td colSpan={3} style={{ border: "1px solid #333", padding: "5px 8px", verticalAlign: "top" }}>
+              {f.sampleWeight ? <span className="doc-field">{f.sampleWeight}</span> : ""}
+            </td>
+          </tr>
+          <tr style={{ height: "32px" }}>
+            <td style={{ border: "1px solid #333", padding: "5px 6px", fontWeight: "bold", verticalAlign: "top" }}>Assaying Method used</td>
+            <td colSpan={3} style={{ border: "1px solid #333", padding: "5px 8px", verticalAlign: "top" }}>
+              {f.assayingMethod ? <span className="doc-field">{f.assayingMethod}</span> : ""}
+            </td>
+          </tr>
+          <tr>
+            <td rowSpan={2} style={{ border: "1px solid #333", padding: "5px 6px", fontWeight: "bold", verticalAlign: "middle" }}>Gold content in &permil;</td>
+            <td style={{ border: "1px solid #333", padding: "4px", textAlign: "center", width: "24%" }}>S&#x2081; (Value)</td>
+            <td style={{ border: "1px solid #333", padding: "4px", textAlign: "center", width: "24%" }}>S&#x2082; (Value)</td>
+            <td style={{ border: "1px solid #333", padding: "4px", textAlign: "center", fontWeight: "bold", width: "30%" }}>Mean (Value)</td>
+          </tr>
+          <tr style={{ height: "36px" }}>
+            <td style={{ border: "1px solid #333", padding: "4px" }} />
+            <td style={{ border: "1px solid #333", padding: "4px" }} />
+            <td style={{ border: "1px solid #333", padding: "4px" }} />
+          </tr>
+          <tr style={{ height: "34px" }}>
+            <td style={{ border: "1px solid #333", padding: "5px 6px", fontWeight: "bold", verticalAlign: "middle" }}>Fineness in &permil;</td>
+            <td colSpan={3} style={{ border: "1px solid #333", padding: "5px 8px" }} />
+          </tr>
+          <tr style={{ height: "28px" }}>
+            <td colSpan={4} style={{ border: "1px solid #333", padding: "5px 6px", fontWeight: "bold", fontSize: "10px" }}>
+              Deviations from specified Method (if any):--
+            </td>
+          </tr>
+          <tr style={{ height: "28px" }}>
+            <td colSpan={4} style={{ border: "1px solid #333", padding: "5px 6px", fontWeight: "bold", fontSize: "10px" }}>
+              Unusual Features Observed (if any) :--
+            </td>
+          </tr>
+          <tr>
+            <td colSpan={4} style={{ border: "1px solid #333", padding: "6px 8px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", marginBottom: "68px", paddingRight: "40px" }}>
+                <span>LEGEND:-</span>
+                <span>S&#x2081; : SAMPLE 1 &nbsp;&amp;&nbsp; S&#x2082; : SAMPLE 2</span>
+                <span />
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", paddingRight: "28px" }}>
+                <div>ASSAY<br />MASTER</div>
+                <div>QUALITY<br />MANAGER</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td colSpan={4} style={{ border: "1px solid #333", padding: "6px 8px", fontWeight: "bold", fontSize: "10px", lineHeight: "1.6" }}>
+              <div>Sampling as per IS 15820 : 2009 ( BIS Approved Sampling Plan)</div>
+              <div>Assaying Method : Fire Assay Method As per IS 1418:2009 for gold</div>
+              <div>And</div>
+              <div>Presence / Absence of Prohibited elements like Cd, Ru, Ir&amp;Pb</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      {/* Page 2: TERMS & CONDITIONS OF REPORTING */}
+      <div className="page-break-section" style={{ pageBreakBefore: "always", breakBefore: "page", marginTop: "48px", paddingTop: "24px", borderTop: "1px dashed #cbd5e1" }}>
+        <div className="screen-only-letterhead">
+          <LetterheadHeader config={letterheadConfig} />
+        </div>
+        <div className="font-sans text-[12px] text-gray-900" style={{ lineHeight: "1.6" }}>
+          <h2 style={{ textAlign: "center", fontWeight: "bold", textDecoration: "underline", fontSize: "13.5px", marginBottom: "28px", letterSpacing: "0.02em", textTransform: "uppercase" }}>
+            TERMS &amp; CONDITIONS OF REPORTING
+          </h2>
+          <ol style={{ margin: 0, paddingLeft: "28px", display: "flex", flexDirection: "column", gap: "14px" }}>
+            {terms.map((t, i) => (
+              <li key={i} style={{ paddingLeft: "8px" }}>{t}</li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const DEFAULT_TRAINING_RECORD_ROWS = [
+  { training: "Awareness Programme on IS 15820" },
+  { training: "" },
+  { training: "" },
+  { training: "" },
+  { separator: true },
+  { training: "Operating of XRF" },
+  { training: "" },
+  { separator: true },
+  { training: "Laser Marking" },
+  { training: "" },
+  { separator: true },
+  { training: "Assaying" },
+  { training: "" },
+  { separator: true },
+  { training: "Sampling and Scraping" },
+];
+
+function HallmarkingTrainingRecordDoc({ fields }) {
+  const f = fields;
+  const hasCustomRows = Array.isArray(f.rows) && f.rows.length > 0;
+  const rows = hasCustomRows ? f.rows : DEFAULT_TRAINING_RECORD_ROWS;
+
+  return (
+    <div className="doc-body font-sans text-[10px] text-gray-900" style={{ lineHeight: "1.35" }}>
+      <h1
+        style={{
+          textAlign: "center",
+          fontWeight: "bold",
+          textDecoration: "underline",
+          fontSize: "14px",
+          marginBottom: "18px",
+          letterSpacing: "0.02em",
+          textTransform: "uppercase",
+        }}
+      >
+        TRAINING RECORD
+      </h1>
+
+      <table style={{ width: "100%", borderCollapse: "collapse", border: "1px solid #000" }}>
+        <thead>
+          <tr>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "normal", width: "15%" }}>TRAINING</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "normal", width: "17%" }}>EMPL. NAME / DEPT.</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "normal", width: "13%" }}>EDUCATIONAL QUALIFICATION</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "normal", width: "9%" }}>FACULTY</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "normal", width: "9%" }}>DATE OF TRAINING</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "normal", width: "15%" }}>PROVIDED BY</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "normal", width: "12%" }}>EFFECTIVENESS OF TRAINING</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "normal", width: "10%" }}>SIGNATURE</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, idx) =>
+            row.separator ? (
+              <tr key={idx}>
+                <td style={{ border: "1px solid #000", height: "14px", padding: 0 }} />
+                <td style={{ border: "1px solid #000", height: "14px", padding: 0 }} />
+                <td style={{ border: "1px solid #000", height: "14px", padding: 0 }} />
+                <td style={{ border: "1px solid #000", height: "14px", padding: 0 }} />
+                <td style={{ border: "1px solid #000", height: "14px", padding: 0 }} />
+                <td style={{ border: "1px solid #000", height: "14px", padding: 0 }} />
+                <td style={{ border: "1px solid #000", height: "14px", padding: 0 }} />
+                <td style={{ border: "1px solid #000", height: "14px", padding: 0 }} />
+              </tr>
+            ) : (
+              <tr key={idx}>
+                <td style={{ border: "1px solid #000", height: "28px", padding: "6px 5px", verticalAlign: "top" }}>{row.training || ""}</td>
+                <td style={{ border: "1px solid #000", height: "28px", padding: "6px 5px", verticalAlign: "top" }}>{row.employee || row.emp || ""}</td>
+                <td style={{ border: "1px solid #000", height: "28px", padding: "6px 5px", verticalAlign: "top" }}>{row.qualification || row.qual || ""}</td>
+                <td style={{ border: "1px solid #000", height: "28px", padding: "6px 5px", textAlign: "center", verticalAlign: "middle" }}>{row.faculty || ""}</td>
+                <td style={{ border: "1px solid #000", height: "28px", padding: "6px 5px", textAlign: "center", verticalAlign: "middle" }}>{row.date || ""}</td>
+                <td style={{ border: "1px solid #000", height: "28px", padding: "6px 5px", textAlign: "center", verticalAlign: "middle" }}>{row.providedBy || ""}</td>
+                <td style={{ border: "1px solid #000", height: "28px", padding: "6px 5px", textAlign: "center", verticalAlign: "middle" }}>{row.effectiveness || ""}</td>
+                <td style={{ border: "1px solid #000", height: "28px", padding: "6px 5px", textAlign: "center", verticalAlign: "middle" }}>{row.signature || ""}</td>
+              </tr>
+            )
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function HallmarkingTrainingFeedbackFormDoc({ fields }) {
+  const f = fields;
+  const ratingScale = "POOR / SATISFACTORY / GOOD / EXCELLENT";
+
+  return (
+    <div className="doc-body font-sans text-[11.5px] text-gray-900" style={{ lineHeight: "1.6" }}>
+      <h1
+        style={{
+          textAlign: "center",
+          fontWeight: "bold",
+          textDecoration: "underline",
+          fontSize: "14.5px",
+          marginBottom: "34px",
+          letterSpacing: "0.02em",
+          textTransform: "uppercase",
+        }}
+      >
+        TRAINING FEEDBACK FORM
+      </h1>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "22px", paddingLeft: "6px", paddingRight: "6px" }}>
+        <div>
+          <span>DATE : </span>
+          {f.date ? <span style={{ fontWeight: "600" }}>{f.date}</span> : null}
+        </div>
+
+        <div>
+          <span>TOPIC OF TRAINING : </span>
+          {f.topic ? (
+            <span style={{ borderBottom: "1px dotted #000", display: "inline-block", minWidth: "260px", paddingBottom: "1px" }}>
+              {f.topic}
+            </span>
+          ) : (
+            <span>...........................................................</span>
+          )}
+        </div>
+
+        <div>
+          <span>NAME OF FACULTY : </span>
+          {f.facultyName ? (
+            <span style={{ borderBottom: "1px dotted #000", display: "inline-block", minWidth: "260px", paddingBottom: "1px" }}>
+              {f.facultyName}
+            </span>
+          ) : (
+            <span>...........................................................</span>
+          )}
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "235px 1fr", alignItems: "baseline" }}>
+          <span>CONTENT BEING COVERED :</span>
+          <span>{f.contentRating || ratingScale}</span>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "235px 1fr", alignItems: "baseline" }}>
+          <span>CLARITY OF TOPIC &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; :</span>
+          <span>{f.clarityRating || ratingScale}</span>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "235px 1fr", alignItems: "baseline" }}>
+          <span>PRESENTATION OF TOPIC :</span>
+          <span>{f.presentationRating || ratingScale}</span>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "235px 1fr", alignItems: "baseline" }}>
+          <span>INVOLVEMENT OF PERSONS</span>
+          <span>{f.involvementRating || ratingScale}</span>
+        </div>
+
+        <div style={{ minHeight: "64px" }}>
+          <div>ANY COMMENTS / SUGGESTION FOR IMPROVEMENT :</div>
+          {f.comments ? <div style={{ marginTop: "8px", whiteSpace: "pre-wrap" }}>{f.comments}</div> : null}
+        </div>
+
+        <div style={{ marginTop: "10px" }}>
+          <span>NAME OF TRAINEE &nbsp;: </span>
+          {f.traineeName ? <span>{f.traineeName}</span> : null}
+        </div>
+
+        <div>
+          <span>SIGNATURE &nbsp;:</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HallmarkingUndertakingConfidentialityDoc({ fields }) {
+  const f = fields;
+  const centreName = f.centreName || "JR HALLMARKING CENTRE";
+  const centreAddress = f.centreAddress || "Behind Shop No 84, Anaj Mandi, Ratia, Fatehabad, Haryana 125051";
+
+  return (
+    <div className="doc-body font-serif text-[13px] text-gray-900" style={{ lineHeight: "1.65" }}>
+      <h1
+        style={{
+          textAlign: "center",
+          fontWeight: "bold",
+          textDecoration: "underline",
+          fontSize: "15px",
+          marginBottom: "46px",
+          letterSpacing: "0.02em",
+          textTransform: "uppercase",
+        }}
+      >
+        UNDERTAKING ON CONFIDENTIALITY
+      </h1>
+
+      <div style={{ marginBottom: "22px" }}>
+        <span>I</span>
+        {f.name ? (
+          <span style={{ borderBottom: "1px dotted #000", display: "inline-block", minWidth: "230px", paddingLeft: "6px" }}>
+            {f.name}
+          </span>
+        ) : (
+          <span>.................................................</span>
+        )}
+        <span> S/o </span>
+        {f.sonOf ? (
+          <span style={{ borderBottom: "1px dotted #000", display: "inline-block", minWidth: "230px", paddingLeft: "6px" }}>
+            {f.sonOf}
+          </span>
+        ) : (
+          <span>.................................................</span>
+        )}
+      </div>
+
+      <div style={{ marginBottom: "18px" }}>
+        <span>R/o</span>
+        {f.residentOf ? (
+          <span style={{ borderBottom: "1px dotted #000", display: "inline-block", minWidth: "470px", paddingLeft: "6px" }}>
+            {f.residentOf}
+          </span>
+        ) : (
+          <span>......................................................................................................</span>
+        )}
+      </div>
+
+      <p style={{ textAlign: "left", marginBottom: "85px", lineHeight: "1.55" }}>
+        <span style={{ display: "inline-block", width: "22px" }} />
+        Hereby confirm that I will do my work honestly &amp; sincerely and keep all the information of{" "}
+        <strong style={{ fontWeight: "bold", fontSize: "13.5px" }}>{centreName}</strong>{" "}
+        <span style={{ fontSize: "11.5px" }}>{centreAddress}</span>. confidential and any circumstances,
+        will not leak any information what so ever to any unauthorized person. I am liable for any action
+        if it is proved that I have leaked any confidential information.
+      </p>
+
+      <div style={{ marginTop: "40px" }}>
+        <span>(Signature)</span>
+      </div>
+    </div>
+  );
+}
+
+function HallmarkingUndertakingJewellersDoc({ fields }) {
+  const f = fields;
+
+  return (
+    <div className="doc-body font-sans text-[12px] text-gray-900" style={{ lineHeight: "1.6" }}>
+      <h1
+        style={{
+          textAlign: "center",
+          fontWeight: "bold",
+          textDecoration: "underline",
+          fontSize: "14.5px",
+          marginBottom: "38px",
+          letterSpacing: "0.02em",
+          textTransform: "uppercase",
+        }}
+      >
+        UNDERTAKING OF JEWELLERS
+      </h1>
+
+      <div
+        style={{
+          border: "1px solid #000",
+          padding: "16px 14px",
+          marginBottom: "42px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "16px",
+        }}
+      >
+        <div>
+          <span>JEWELLERS NAME : </span>
+          {f.jewellersName ? (
+            <span style={{ borderBottom: "1px dotted #000", display: "inline-block", minWidth: "360px", paddingLeft: "4px" }}>
+              {f.jewellersName}
+            </span>
+          ) : (
+            <span>............................................................................................</span>
+          )}
+        </div>
+
+        <div>
+          <span>ADDRESS : </span>
+          {f.address ? (
+            <span style={{ borderBottom: "1px dotted #000", display: "inline-block", minWidth: "410px", paddingLeft: "4px" }}>
+              {f.address}
+            </span>
+          ) : (
+            <span>......................................................................................................</span>
+          )}
+        </div>
+
+        <div>
+          <span>CML NO. : </span>
+          {f.cmlNo ? (
+            <span style={{ borderBottom: "1px dotted #000", display: "inline-block", minWidth: "415px", paddingLeft: "4px" }}>
+              {f.cmlNo}
+            </span>
+          ) : (
+            <span>.......................................................................................................</span>
+          )}
+        </div>
+
+        <div>
+          <span>VALID DATE : </span>
+          {f.validDate ? (
+            <span style={{ borderBottom: "1px dotted #000", display: "inline-block", minWidth: "395px", paddingLeft: "4px" }}>
+              {f.validDate}
+            </span>
+          ) : (
+            <span>..................................................................................................</span>
+          )}
+        </div>
+      </div>
+
+      <p style={{ marginBottom: "36px", paddingLeft: "4px" }}>
+        We hereby confirm that all the information given by us are correct and confidential.
+      </p>
+
+      <div style={{ marginBottom: "44px", paddingLeft: "4px" }}>
+        <strong>NOTE</strong> : Copy of BIS license is enclosed
+      </div>
+
+      <div style={{ paddingLeft: "4px", marginTop: "24px" }}>
+        <span>(Jewellers Signature)</span>
+      </div>
+    </div>
+  );
+}
+
+function HallmarkingXrfSheetGoldDoc({ fields }) {
+  const f = fields;
+  const totalRows = typeof f.totalRows === "number" ? f.totalRows : 21;
+  const rows = Array.from({ length: totalRows });
+
+  return (
+    <div className="doc-body font-serif text-[10.5px] text-gray-900" style={{ lineHeight: "1.35" }}>
+      <h1
+        style={{
+          textAlign: "center",
+          fontWeight: "bold",
+          fontSize: "16px",
+          marginBottom: "14px",
+          letterSpacing: "0.02em",
+          textTransform: "uppercase",
+        }}
+      >
+        XRF SHEET (GOLD)
+      </h1>
+
+      <table style={{ width: "100%", borderCollapse: "collapse", border: "1px solid #000" }}>
+        <thead>
+          <tr>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "6%" }}>S.No</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "9%" }}>Date</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "11%" }}>Job Card<br />No.</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "16%" }}>Name of ITEM</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "7%" }}>Au</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "6%" }}>Cd</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "6%" }}>Ru</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "6%" }}>Ir</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "6%" }}>Os</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "13%" }}>Remarks</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "14%" }}>Signature</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((_, idx) => (
+            <tr key={idx}>
+              <td style={{ border: "1px solid #000", height: "23px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "23px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "23px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "23px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "23px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "23px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "23px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "23px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "23px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "23px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "23px", padding: "2px 4px" }} />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 // Map template id → renderer component
 const RENDERERS = {
   isi_marking_fee_acceptance:          IsiMarkingFeeDoc,
@@ -3373,6 +4310,11 @@ const RENDERERS = {
   isi_acceptance_sit:                  IsiAcceptanceSitDoc,
   fmcs_application_letter:             FmcsApplicationDoc,
   hallmarking_breakdown_maintenance:   HallmarkingBreakdownMaintenanceDoc,
+  hallmarking_training_record:         HallmarkingTrainingRecordDoc,
+  hallmarking_training_feedback_form:  HallmarkingTrainingFeedbackFormDoc,
+  hallmarking_undertaking_confidentiality: HallmarkingUndertakingConfidentialityDoc,
+  hallmarking_undertaking_jewellers:   HallmarkingUndertakingJewellersDoc,
+  hallmarking_xrf_sheet_gold:          HallmarkingXrfSheetGoldDoc,
   hallmarking_calibration_schedule:    HallmarkingCalibrationScheduleDoc,
   hallmarking_competence_criteria:     HallmarkingCompetenceCriteriaDoc,
   hallmarking_customer_complaints:     HallmarkingCustomerComplaintsDoc,
@@ -3407,6 +4349,14 @@ const RENDERERS = {
   hallmarking_records_of_sample_jewellery:     HallmarkingRecordsOfSampleJewelleryDoc,
   hallmarking_receipt_collection_voucher:      HallmarkingReceiptCollectionVoucherDoc,
   hallmarking_challan_debit_memo:              HallmarkingChallanDebitMemoDoc,
+  hallmarking_sample_envelope_test_report:     HallmarkingSampleEnvelopeTestReportDoc,
+  hallmarking_sampling_scrapping_method:       HallmarkingSamplingScrappingMethodDoc,
+  hallmarking_stock_register_precious_metal:   HallmarkingStockRegisterPreciousMetalDoc,
+  hallmarking_customer_order_register:         HallmarkingCustomerOrderRegisterDoc,
+  hallmarking_stock_register_nitric_acid:      HallmarkingStockRegisterNitricAcidDoc,
+  hallmarking_supplier_evaluation_form:        HallmarkingSupplierEvaluationFormDoc,
+  hallmarking_supplier_assessment:             HallmarkingSupplierAssessmentDoc,
+  hallmarking_test_report_assay_gold:          HallmarkingTestReportAssayGoldDoc,
   bis_crs_declaration:                 BisCrsDeclarationDoc,
   isi_list_of_machinery:               IsiListofMachineryDoc,
   isi_factory_test_report:             IsiFactoryTestReportDoc,

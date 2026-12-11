@@ -690,6 +690,165 @@ export const DOCUMENT_TEMPLATES = [
       { id: "centreName", label: "Hallmarking Centre Name (Optional)", type: "text", placeholder: "e.g. ABC Hallmarking Centre" },
     ],
   },
+  {
+    id: "hallmarking_sample_envelope_test_report",
+    name: "Sample Envelope / Test Report",
+    serviceType: "hallmarking",
+    folder: "Audit papers",
+    fields: [
+      { id: "jobCardNo",      label: "1. JOB CARD NO. (Optional)",          type: "text", placeholder: "Leave blank for printable form" },
+      { id: "date",           label: "2. DATE (Optional)",                  type: "text", placeholder: "Leave blank for printable form" },
+      { id: "description",    label: "3. DESCRIPTION (ITEMS) (Optional)",   type: "text", placeholder: "Leave blank for printable form" },
+      { id: "code",           label: "4. CODE (Optional)",                  type: "text", placeholder: "Leave blank for printable form" },
+      { id: "initialWeight",  label: "5. INITIAL WT OF SCRAPING (Optional)",type: "text", placeholder: "Leave blank for printable form" },
+      { id: "finalWeight",    label: "6. FINAL WT. + BALANCE SAMPLE (Optional)", type: "text", placeholder: "Leave blank for printable form" },
+      { id: "fineness",       label: "7. FINENESS (Optional)",              type: "text", placeholder: "Leave blank for printable form" },
+    ],
+  },
+  {
+    id: "hallmarking_sampling_scrapping_method",
+    name: "For Sampling by Scrapping Method (Annexure E)",
+    serviceType: "hallmarking",
+    folder: "Audit papers",
+    fields: [],
+  },
+  {
+    id: "hallmarking_stock_register_precious_metal",
+    name: "Stock Register Format for Precious Metal",
+    serviceType: "hallmarking",
+    folder: "Audit papers",
+    subfolder: "Stock & Order Registers",
+    fields: [
+      { id: "itemName",  label: "Name of the Item (Optional)", type: "text", placeholder: "Leave blank for printable form" },
+      { id: "totalRows", label: "Table Rows (Default: 20)",    type: "blank_rows", defaultRows: 20 },
+    ],
+  },
+  {
+    id: "hallmarking_customer_order_register",
+    name: "Customer Order Register",
+    serviceType: "hallmarking",
+    folder: "Audit papers",
+    subfolder: "Stock & Order Registers",
+    fields: [
+      { id: "totalRows", label: "Table Rows (Default: 20)", type: "blank_rows", defaultRows: 20 },
+    ],
+  },
+  {
+    id: "hallmarking_stock_register_nitric_acid",
+    name: "Stock Register (Nitric Acid)",
+    serviceType: "hallmarking",
+    folder: "Audit papers",
+    fields: [
+      { id: "totalRows", label: "Table Rows (Default: 15)", type: "blank_rows", defaultRows: 15 },
+    ],
+  },
+  {
+    id: "hallmarking_supplier_evaluation_form",
+    name: "Supplier Evaluation Form",
+    serviceType: "hallmarking",
+    folder: "Audit papers",
+    fields: [
+      { id: "date",         label: "Date (Optional)",                 type: "text", placeholder: "Leave blank for printable form" },
+      { id: "supplierName", label: "Name of the Supplier (Optional)", type: "text", placeholder: "Leave blank for printable form" },
+      { id: "address",      label: "Address (Optional)",              type: "text", placeholder: "Leave blank for printable form" },
+      { id: "item",         label: "Item (Optional)",                 type: "text", placeholder: "Leave blank for printable form" },
+    ],
+  },
+  {
+    id: "hallmarking_supplier_assessment",
+    name: "Supplier Assessment",
+    serviceType: "hallmarking",
+    folder: "Audit papers",
+    fields: [
+      { id: "supplierName", label: "Supplier's Name (Optional)", type: "text", placeholder: "Leave blank for printable form" },
+      { id: "address",      label: "Address (Optional)",         type: "text", placeholder: "Leave blank for printable form" },
+      { id: "date",         label: "Date (Optional)",            type: "text", placeholder: "Leave blank for printable form" },
+    ],
+  },
+  {
+    id: "hallmarking_test_report_assay_gold",
+    name: "Test Report / Assay Report (Gold)",
+    serviceType: "hallmarking",
+    folder: "Audit papers",
+    fields: [
+      { id: "receiptDateReportNo", label: "Receipt Date / Report No. (Optional)", type: "text", placeholder: "Leave blank for printable form" },
+      { id: "assayingDate",        label: "Date of Assaying/Report (Optional)",   type: "text", placeholder: "Leave blank for printable form" },
+      { id: "customerNameAddress", label: "Name & Address of Customer (Optional)",type: "text", placeholder: "Leave blank for printable form" },
+      { id: "sampleDetails",       label: "Sample Details (Optional)",            type: "text", placeholder: "Leave blank for printable form" },
+      { id: "sampleWeight",        label: "Sample Weight in gms (Optional)",      type: "text", placeholder: "Leave blank for printable form" },
+      { id: "assayingMethod",      label: "Assaying Method Used (Optional)",      type: "text", placeholder: "Leave blank for printable form" },
+    ],
+  },
+  {
+    id: "hallmarking_training_record",
+    name: "Training Record",
+    serviceType: "hallmarking",
+    folder: "Audit papers",
+    subfolder: "Training",
+    fields: [
+      {
+        id: "rows",
+        label: "Custom Training Rows (Optional – defaults to standard 5 programs)",
+        type: "table",
+        columns: [
+          { key: "training",      label: "TRAINING",                  type: "text", placeholder: "Training name" },
+          { key: "employee",      label: "EMPL. NAME / DEPT.",        type: "text", placeholder: "Employee / Dept" },
+          { key: "qualification", label: "EDUCATIONAL QUALIFICATION", type: "text", placeholder: "Qualification" },
+          { key: "faculty",       label: "FACULTY",                   type: "text", placeholder: "Faculty name" },
+          { key: "date",          label: "DATE OF TRAINING",          type: "text", placeholder: "Date" },
+          { key: "providedBy",    label: "PROVIDED BY",               type: "text", placeholder: "Provider" },
+          { key: "effectiveness", label: "EFFECTIVENESS OF TRAINING", type: "text", placeholder: "e.g. Satisfactory" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "hallmarking_training_feedback_form",
+    name: "Training Feedback Form",
+    serviceType: "hallmarking",
+    folder: "Audit papers",
+    subfolder: "Training",
+    fields: [
+      { id: "date",        label: "DATE (Optional)",              type: "text", placeholder: "Leave blank for printable form" },
+      { id: "topic",       label: "TOPIC OF TRAINING (Optional)", type: "text", placeholder: "Leave blank for printable form" },
+      { id: "facultyName", label: "NAME OF FACULTY (Optional)",   type: "text", placeholder: "Leave blank for printable form" },
+      { id: "traineeName", label: "NAME OF TRAINEE (Optional)",   type: "text", placeholder: "Leave blank for printable form" },
+    ],
+  },
+  {
+    id: "hallmarking_undertaking_confidentiality",
+    name: "Undertaking on Confidentiality",
+    serviceType: "hallmarking",
+    folder: "Audit papers",
+    fields: [
+      { id: "name",          label: "Name (I ...) (Optional)",         type: "text", placeholder: "Leave blank for printable form" },
+      { id: "sonOf",         label: "S/o (Optional)",                  type: "text", placeholder: "Leave blank for printable form" },
+      { id: "residentOf",    label: "R/o (Optional)",                  type: "text", placeholder: "Leave blank for printable form" },
+      { id: "centreName",    label: "Hallmarking Centre Name",         type: "text", placeholder: "JR HALLMARKING CENTRE" },
+      { id: "centreAddress", label: "Hallmarking Centre Address",      type: "text", placeholder: "Behind Shop No 84, Anaj Mandi, Ratia, Fatehabad, Haryana 125051" },
+    ],
+  },
+  {
+    id: "hallmarking_undertaking_jewellers",
+    name: "Undertaking of Jewellers",
+    serviceType: "hallmarking",
+    folder: "Audit papers",
+    fields: [
+      { id: "jewellersName", label: "Jewellers Name (Optional)", type: "text", placeholder: "Leave blank for printable form" },
+      { id: "address",       label: "Address (Optional)",        type: "text", placeholder: "Leave blank for printable form" },
+      { id: "cmlNo",         label: "CML No. (Optional)",        type: "text", placeholder: "Leave blank for printable form" },
+      { id: "validDate",     label: "Valid Date (Optional)",     type: "text", placeholder: "Leave blank for printable form" },
+    ],
+  },
+  {
+    id: "hallmarking_xrf_sheet_gold",
+    name: "XRF Sheet (Gold)",
+    serviceType: "hallmarking",
+    folder: "Audit papers",
+    fields: [
+      { id: "totalRows", label: "Table Rows (Default: 21)", type: "blank_rows", defaultRows: 21 },
+    ],
+  },
 
   // ─────────────────────────────────────────────
   // BIS CRS TEMPLATES
@@ -697,7 +856,8 @@ export const DOCUMENT_TEMPLATES = [
   {
     id: "bis_crs_declaration",
     name: "BIS CRS Declaration of Conformity",
-    serviceType: "bis_crs",
+    serviceType: "bis_crs", 
+      
     fields: [
       { id: "companyName",      label: "Company / Importer Name",   type: "text",   placeholder: "e.g. Importer / Manufacturer Name" },
       { id: "productName",      label: "Product Name",              type: "text",   placeholder: "e.g. Product Name" },
