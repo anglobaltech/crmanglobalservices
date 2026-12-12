@@ -824,8 +824,8 @@ export const DOCUMENT_TEMPLATES = [
       { id: "name",          label: "Name (I ...) (Optional)",         type: "text", placeholder: "Leave blank for printable form" },
       { id: "sonOf",         label: "S/o (Optional)",                  type: "text", placeholder: "Leave blank for printable form" },
       { id: "residentOf",    label: "R/o (Optional)",                  type: "text", placeholder: "Leave blank for printable form" },
-      { id: "centreName",    label: "Hallmarking Centre Name",         type: "text", placeholder: "JR HALLMARKING CENTRE" },
-      { id: "centreAddress", label: "Hallmarking Centre Address",      type: "text", placeholder: "Behind Shop No 84, Anaj Mandi, Ratia, Fatehabad, Haryana 125051" },
+      { id: "centreName",    label: "Hallmarking Centre Name (Optional)",    type: "text", placeholder: "Uses letterhead company name if blank" },
+      { id: "centreAddress", label: "Hallmarking Centre Address (Optional)", type: "text", placeholder: "Uses letterhead address if blank" },
     ],
   },
   {
@@ -847,6 +847,15 @@ export const DOCUMENT_TEMPLATES = [
     folder: "Audit papers",
     fields: [
       { id: "totalRows", label: "Table Rows (Default: 21)", type: "blank_rows", defaultRows: 21 },
+    ],
+  },
+  {
+    id: "hallmarking_laser_marking_sheet",
+    name: "Laser Marking Sheet",
+    serviceType: "hallmarking",
+    folder: "Audit papers",
+    fields: [
+      { id: "totalRows", label: "Table Rows (Default: 24)", type: "blank_rows", defaultRows: 24 },
     ],
   },
 

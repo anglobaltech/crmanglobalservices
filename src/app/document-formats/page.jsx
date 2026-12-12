@@ -2482,11 +2482,11 @@ function SvgFlowBox({ x, y, w = 116, h = 48, lines }) {
 function HallmarkingProcessFlowChartDoc() {
   const stroke = "#4f81bd";
   return (
-    <div className="doc-body font-serif" style={{ WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }}>
-      <h2 style={{ textAlign: "center", fontWeight: "bold", textDecoration: "none", fontSize: "15px", marginBottom: "8px", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+    <div className="doc-body font-serif" style={{ WebkitPrintColorAdjust: "exact", printColorAdjust: "exact", pageBreakInside: "avoid", breakInside: "avoid" }}>
+      <h2 style={{ textAlign: "center", fontWeight: "bold", textDecoration: "none", fontSize: "15px", marginBottom: "6px", letterSpacing: "0.04em", textTransform: "uppercase" }}>
         PROCESS FLOW CHART
       </h2>
-      <svg viewBox="0 0 670 885" style={{ width: "100%", height: "auto", display: "block" }}>
+      <svg viewBox="0 0 670 885" style={{ width: "100%", maxWidth: "505px", maxHeight: "178mm", height: "auto", display: "block", margin: "0 auto" }}>
         {/* Top Connectors */}
         <line x1="340" y1="62" x2="340" y2="84" stroke={stroke} strokeWidth="3" />
         <line x1="340" y1="134" x2="340" y2="148" stroke={stroke} strokeWidth="3" />
@@ -4086,10 +4086,10 @@ function HallmarkingTrainingFeedbackFormDoc({ fields }) {
   );
 }
 
-function HallmarkingUndertakingConfidentialityDoc({ fields }) {
+function HallmarkingUndertakingConfidentialityDoc({ fields, letterheadConfig }) {
   const f = fields;
-  const centreName = f.centreName || "JR HALLMARKING CENTRE";
-  const centreAddress = f.centreAddress || "Behind Shop No 84, Anaj Mandi, Ratia, Fatehabad, Haryana 125051";
+  const centreName = (f.centreName || letterheadConfig?.companyName || "").trim();
+  const centreAddress = (f.centreAddress || letterheadConfig?.address || "").trim();
 
   return (
     <div className="doc-body font-serif text-[13px] text-gray-900" style={{ lineHeight: "1.65" }}>
@@ -4140,8 +4140,16 @@ function HallmarkingUndertakingConfidentialityDoc({ fields }) {
       <p style={{ textAlign: "left", marginBottom: "85px", lineHeight: "1.55" }}>
         <span style={{ display: "inline-block", width: "22px" }} />
         Hereby confirm that I will do my work honestly &amp; sincerely and keep all the information of{" "}
-        <strong style={{ fontWeight: "bold", fontSize: "13.5px" }}>{centreName}</strong>{" "}
-        <span style={{ fontSize: "11.5px" }}>{centreAddress}</span>. confidential and any circumstances,
+        {centreName || centreAddress ? (
+          <>
+            {centreName && <strong style={{ fontWeight: "bold", fontSize: "13.5px" }}>{centreName}</strong>}
+            {centreName && centreAddress ? " " : ""}
+            {centreAddress && <span style={{ fontSize: "11.5px" }}>{centreAddress}</span>}
+          </>
+        ) : (
+          <span>....................................................................................</span>
+        )}{" "}
+        confidential and any circumstances,
         will not leak any information what so ever to any unauthorized person. I am liable for any action
         if it is proved that I have leaked any confidential information.
       </p>
@@ -4300,6 +4308,58 @@ function HallmarkingXrfSheetGoldDoc({ fields }) {
   );
 }
 
+function HallmarkingLaserMarkingSheetDoc({ fields }) {
+  const f = fields;
+  const totalRows = typeof f.totalRows === "number" ? f.totalRows : 24;
+  const rows = Array.from({ length: totalRows });
+
+  return (
+    <div className="doc-body font-serif text-[10.5px] text-gray-900" style={{ lineHeight: "1.35" }}>
+      <h1
+        style={{
+          textAlign: "center",
+          fontWeight: "bold",
+          textDecoration: "underline",
+          fontSize: "17px",
+          marginBottom: "14px",
+          letterSpacing: "0.02em",
+        }}
+      >
+        Laser
+      </h1>
+
+      <table style={{ width: "100%", borderCollapse: "collapse", border: "1px solid #000" }}>
+        <thead>
+          <tr>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "6%" }}>S.No.</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "10%" }}>Date</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "10%" }}>Marking<br />Time</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "12%" }}>Job Card No.</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "17%" }}>Description (Item)</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "9%" }}>Quantity</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "9%" }}>Purity</th>
+            <th style={{ border: "1px solid #000", padding: "5px 4px", textAlign: "center", fontWeight: "bold", width: "27%" }}>HUID No.</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((_, idx) => (
+            <tr key={idx}>
+              <td style={{ border: "1px solid #000", height: "22px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "22px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "22px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "22px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "22px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "22px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "22px", padding: "2px 4px" }} />
+              <td style={{ border: "1px solid #000", height: "22px", padding: "2px 4px" }} />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 // Map template id → renderer component
 const RENDERERS = {
   isi_marking_fee_acceptance:          IsiMarkingFeeDoc,
@@ -4310,6 +4370,7 @@ const RENDERERS = {
   isi_acceptance_sit:                  IsiAcceptanceSitDoc,
   fmcs_application_letter:             FmcsApplicationDoc,
   hallmarking_breakdown_maintenance:   HallmarkingBreakdownMaintenanceDoc,
+  hallmarking_laser_marking_sheet:     HallmarkingLaserMarkingSheetDoc,
   hallmarking_training_record:         HallmarkingTrainingRecordDoc,
   hallmarking_training_feedback_form:  HallmarkingTrainingFeedbackFormDoc,
   hallmarking_undertaking_confidentiality: HallmarkingUndertakingConfidentialityDoc,
