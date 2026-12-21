@@ -15,6 +15,7 @@ import {
 import api from "@/services/api";
 import DataTable from "@/components/common/DataTable";
 import { useAuth } from "@/context/AuthContext";
+import * as XLSX from "xlsx";
 import GateEntryModal from "./GateEntryModal";
 import StockEntryModal from "./StockEntryModal";
 import StockExitModal from "./StockExitModal";
@@ -118,6 +119,7 @@ const ENTRY_COLS = [
 
 const EXIT_COLS = [
   { key: "stockExitId",      label: "ID" },
+  { key: "invoiceDocNumber", label: "Invoice No." },
   { key: "productName",      label: "Product" },
   { key: "batchNumber",      label: "Batch No." },
   { key: "warehouseLocation", label: "Warehouse Loc." },
@@ -144,6 +146,7 @@ const ID_COLOR    = { gateEntryId: "blue", stockEntryId: "green", stockExitId: "
 function CellValue({ col, entry }) {
   const v = col === "importedByOther" ? (entry.importedByOther || entry.importedBy)
           : col === "warehouseLocation" ? (entry.warehouseLocation || entry.warehouseAddress)
+          : col === "invoiceDocNumber" ? (entry.invoiceDocNumber || entry.companyInvoiceDetails)
           : entry[col];
   if (YES_NO_KEYS.has(col)) return <YesNo val={v} />;
   if (DATE_KEYS.has(col))   return <DateChip val={v} />;
@@ -937,6 +940,181 @@ function KpiCard({ icon: Icon, label, value, sub, color, active, onClick }) {
 
 const PAGE_SIZE = 20;
 
+const EXCEL_MAX_CELL_LEN = 32767;
+
+const fmtExcelDate = (val) => {
+  if (!val) return "";
+  try {
+    const d = val?.toDate ? val.toDate()
+            : val?._seconds != null ? new Date(val._seconds * 1000)
+            : val?.seconds != null ? new Date(val.seconds * 1000)
+            : new Date(val);
+    if (isNaN(d.getTime())) return String(val);
+    return d.toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  } catch {
+    return String(val);
+  }
+};
+
+const fmtRemarkHistory = (val) => {
+  if (!val) return "";
+  if (Array.isArray(val)) return val.map((item) => (typeof item === "object" ? JSON.stringify(item) : String(item))).join("\n").trim();
+  return String(val).trim();
+};
+
+const fmtExcelVal = (v) => {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "boolean") return v ? "Yes" : "No";
+  let out = v;
+  if (Array.isArray(v)) {
+    out = v.map((item) => (typeof item === "object" && item !== null ? JSON.stringify(item) : String(item ?? ""))).join("\n");
+  } else if (typeof v === "object") {
+    if (v.toDate || v._seconds != null || v.seconds != null) return fmtExcelDate(v);
+    out = JSON.stringify(v);
+  }
+  if (typeof out === "string" && out.length > EXCEL_MAX_CELL_LEN) {
+    return out.slice(0, EXCEL_MAX_CELL_LEN - 3) + "...";
+  }
+  return out;
+};
+
+const EXCEL_FIELD_MAPS = {
+  gate: [
+    ["gateEntryId", "Gate Entry ID"],
+    ["entryDate", "Entry Date"],
+    ["status", "Status"],
+    ["productName", "Product Name"],
+    ["packagingDetails", "Packaging Details"],
+    ["itemBatchNumber", "Batch No."],
+    ["quantityKg", "Quantity (kg)"],
+    ["warehouseLocation", "Warehouse Location / Address", (e) => e.warehouseLocation || e.warehouseAddress],
+    ["importedBy", "Imported By", (e) => e.importedByOther || e.importedBy],
+    ["invoiceDocPresent", "Invoice Present"],
+    ["invoiceDocNumber", "Invoice No.", (e) => e.invoiceDocNumber || e.companyInvoiceDetails],
+    ["companyInvoiceDetails", "Company Invoice Details"],
+    ["ewayBillPresent", "E-Way Bill Present"],
+    ["ewayBillNumber", "E-Way Bill No.", (e) => e.ewayBillNumber || e.ewayBillDetails],
+    ["ewayBillDetails", "E-Way Bill Details"],
+    ["invoiceMatchesEway", "Invoice Matches E-Way"],
+    ["vehicleNumber", "Vehicle No."],
+    ["vehicleNumberMatch", "Vehicle No. Match"],
+    ["productMatchesInvoice", "Product Matches Invoice"],
+    ["productMatchesEway", "Product Matches E-Way"],
+    ["fssaiLicenseApplicable", "FSSAI Applicable"],
+    ["fssaiFssaiNumber", "FSSAI No."],
+    ["fssaiParty", "FSSAI Party"],
+    ["coaAvailable", "COA Available"],
+    ["coaDetails", "COA Details"],
+    ["coaFile", "COA File URL"],
+    ["gstNumberSeller", "Seller GSTIN"],
+    ["gstNumberBuyer", "Buyer GSTIN"],
+    ["transporterReceiptMatch", "Transporter Receipt Match"],
+    ["transporterName", "Transporter Name"],
+    ["transporterGst", "Transporter GSTIN"],
+    ["driverName", "Driver Name"],
+    ["driverPhone", "Driver Phone"],
+    ["driverPhoto", "Driver Photo URL"],
+    ["gateOpeningVideo", "Gate Opening Video URL"],
+    ["productPhoto", "Product Photo URL"],
+    ["productVideo", "Product Video URL"],
+    ["remarks", "Remarks"],
+    ["remarkHistory", "Remarks History", (e) => fmtRemarkHistory(e.remarkHistory)],
+    ["hasUnreadRemark", "Has Unread Remark"],
+    ["createdByName", "Created By"],
+    ["createdAt", "Created At", (e) => fmtExcelDate(e.createdAt)],
+    ["updatedAt", "Updated At", (e) => fmtExcelDate(e.updatedAt)],
+  ],
+  entry: [
+    ["stockEntryId", "Stock Entry ID"],
+    ["entryDate", "Entry Date"],
+    ["invoiceNumber", "Invoice No."],
+    ["invoiceDate", "Invoice Date"],
+    ["billFrom", "Bill From"],
+    ["billTo", "Bill To"],
+    ["productName", "Product Name"],
+    ["batchNumber", "Batch No."],
+    ["warehouseLocation", "Warehouse Location"],
+    ["hsnCode", "HSN Code"],
+    ["vehicleNumber", "Vehicle No."],
+    ["totalBilledQty", "Total Billed Qty (kg)"],
+    ["approvedQty", "Approved Qty (kg)"],
+    ["rejectedQty", "Rejected Qty (kg)"],
+    ["rejectionReason", "Rejection Reason"],
+    ["rejectedItemPhoto", "Rejected Item Photo URL"],
+    ["rejectedItemVideo", "Rejected Item Video URL"],
+    ["currency", "Currency"],
+    ["exchangeRate", "Exchange Rate"],
+    ["amountPerKg", "Amount per Kg"],
+    ["productAmount", "Product Amount"],
+    ["tdsApplicable", "TDS Applicable"],
+    ["tdsAmount", "TDS Amount"],
+    ["productAmountAfterTds", "Product Amount After TDS"],
+    ["gstAmount", "GST Amount"],
+    ["totalAmountWithGst", "Total Amount With GST"],
+    ["expenseAmount", "Expense Amount (INR)"],
+    ["expenseReason", "Expense Reason"],
+    ["witnessName", "Witness Name"],
+    ["witnessPhone", "Witness Phone"],
+    ["otherPartyRole", "Other Party Role"],
+    ["otherPartyName", "Other Party Name"],
+    ["otherPartyPhone", "Other Party Phone"],
+    ["gateEntryRef", "Gate Entry Ref"],
+    ["remarks", "Remarks"],
+    ["remarkHistory", "Remarks History", (e) => fmtRemarkHistory(e.remarkHistory)],
+    ["hasUnreadRemark", "Has Unread Remark"],
+    ["createdByName", "Created By"],
+    ["createdAt", "Created At", (e) => fmtExcelDate(e.createdAt)],
+    ["updatedAt", "Updated At", (e) => fmtExcelDate(e.updatedAt)],
+  ],
+  exit: [
+    ["stockExitId", "Stock Exit ID"],
+    ["exitDate", "Exit Date"],
+    ["invoiceDocNumber", "Invoice No."],
+    ["ewayBillApplicable", "E-Way Bill Applicable"],
+    ["ewayBillNumber", "E-Way Bill No."],
+    ["productName", "Product Name"],
+    ["batchNumber", "Batch No."],
+    ["warehouseLocation", "Warehouse Location"],
+    ["qtyDispatched", "Qty Dispatched (kg)"],
+    ["packagingType", "Packaging Type"],
+    ["destination", "Destination"],
+    ["buyerName", "Buyer Name"],
+    ["buyerCompanyName", "Buyer Company Name"],
+    ["buyerPhone", "Buyer Phone"],
+    ["buyerGst", "Buyer GSTIN"],
+    ["buyerFssaiNumber", "Buyer FSSAI No."],
+    ["currency", "Currency"],
+    ["exchangeRate", "Exchange Rate"],
+    ["amountPerKg", "Amount per Kg"],
+    ["productAmount", "Product Amount"],
+    ["tdsApplicable", "TDS Applicable"],
+    ["tdsAmount", "TDS Amount"],
+    ["productAmountAfterTds", "Product Amount After TDS"],
+    ["gstAmount", "GST Amount"],
+    ["totalAmountWithGst", "Total Amount With GST"],
+    ["totalValue", "Total Value"],
+    ["expenseAmount", "Expense Amount (INR)"],
+    ["expenseReason", "Expense Reason"],
+    ["transportMode", "Transport Mode"],
+    ["transporterName", "Transporter Name"],
+    ["vehicleNumber", "Vehicle No."],
+    ["driverName", "Driver Name"],
+    ["driverPhone", "Driver Phone"],
+    ["driverId", "Driver ID"],
+    ["vehiclePhoto", "Vehicle Photo URL", (e) => e.vehiclePhoto || e.exitPhoto],
+    ["itemPhoto", "Item Photo URL"],
+    ["itemVideo", "Item Video URL", (e) => e.itemVideo || e.exitVideo],
+    ["gateEntryRef", "Gate Entry Ref"],
+    ["stockEntryRef", "Stock Entry Ref"],
+    ["remarks", "Remarks"],
+    ["remarkHistory", "Remarks History", (e) => fmtRemarkHistory(e.remarkHistory)],
+    ["hasUnreadRemark", "Has Unread Remark"],
+    ["createdByName", "Created By"],
+    ["createdAt", "Created At", (e) => fmtExcelDate(e.createdAt)],
+    ["updatedAt", "Updated At", (e) => fmtExcelDate(e.updatedAt)],
+  ],
+};
+
 /* ── Product Inventory Summary Card ─────────────────────────────────── */
 function ProductInventoryCard({ product, summaryData, onSetTab, purchaseCurrency = '₹', salesCurrency = '₹', activeTab }) {
   const s = summaryData || { received: 0, exited: 0, purchaseValue: 0, purchaseValueInr: 0, purchaseExpense: 0, salesValue: 0, salesValueInr: 0, salesExpense: 0 };
@@ -1240,6 +1418,7 @@ export default function StockPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [activeProduct, setActiveProduct] = useState(null);
   const [showProductFilter, setShowProductFilter] = useState(false);
@@ -1399,6 +1578,108 @@ export default function StockPage() {
     setIsDeleting(false);
   };
 
+  const handleExportExcel = async () => {
+    setIsExporting(true);
+    try {
+      const cfg = {
+        gate:  { endpoint: "gate-entries", idKey: "gateEntryId",  sheet: "Gate Entries",  file: "Gate_Entries" },
+        entry: { endpoint: "entries",      idKey: "stockEntryId", sheet: "Stock Entries", file: "Stock_Entries" },
+        exit:  { endpoint: "exits",        idKey: "stockExitId",  sheet: "Stock Exits",   file: "Stock_Exits" },
+      }[baseTab];
+
+      const seenIds = new Set();
+      const allEntries = [];
+      let currentPage = 1;
+      const batchLimit = 500;
+      while (true) {
+        const res = await api.get(`/api/stock/${cfg.endpoint}`, {
+          params: { limit: batchLimit, page: currentPage },
+        });
+        if (!res.data) return;
+        const batch = res.data.entries || [];
+        const total = res.data.total ?? batch.length;
+        batch.forEach((item) => {
+          const dedupKey = item.id || item[cfg.idKey];
+          if (dedupKey) {
+            if (seenIds.has(dedupKey)) return;
+            seenIds.add(dedupKey);
+          }
+          allEntries.push(item);
+        });
+        if (batch.length === 0 || batch.length < batchLimit || currentPage * batchLimit >= total) break;
+        currentPage += 1;
+      }
+
+      if (!allEntries.length) {
+        alert(`No ${cfg.sheet.toLowerCase()} found to export.`);
+        return;
+      }
+
+      allEntries.sort((a, b) =>
+        String(b[cfg.idKey] || "").localeCompare(String(a[cfg.idKey] || ""), undefined, { numeric: true })
+      );
+
+      const fieldMap = EXCEL_FIELD_MAPS[baseTab];
+      const mappedKeys = new Set(fieldMap.map(([key]) => key));
+      const usedLabels = new Set(fieldMap.map(([, label]) => label));
+      const ignoredExtraKeys = new Set(["id", "createdBy"]);
+      if (baseTab === "gate") {
+        ignoredExtraKeys.add("warehouseAddress");
+        ignoredExtraKeys.add("importedByOther");
+      } else if (baseTab === "exit") {
+        ignoredExtraKeys.add("exitPhoto");
+        ignoredExtraKeys.add("exitVideo");
+      }
+
+      const extraFields = [];
+      const extraSeen = new Set();
+      allEntries.forEach((item) => {
+        Object.keys(item || {}).forEach((k) => {
+          if (!mappedKeys.has(k) && !ignoredExtraKeys.has(k) && !extraSeen.has(k)) {
+            extraSeen.add(k);
+            const label = usedLabels.has(k) ? `${k} (raw)` : k;
+            usedLabels.add(label);
+            extraFields.push([k, label]);
+          }
+        });
+      });
+
+      const rows = allEntries.map((item) => {
+        const row = {};
+        fieldMap.forEach(([key, label, getter]) => {
+          row[label] = fmtExcelVal(getter ? getter(item) : item[key]);
+        });
+        extraFields.forEach(([k, label]) => {
+          row[label] = fmtExcelVal(item[k]);
+        });
+        return row;
+      });
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const headers = Object.keys(rows[0]);
+      ws["!cols"] = headers.map((h) => {
+        let maxLen = h.length;
+        for (const r of rows) {
+          const lines = String(r[h] ?? "").split("\n");
+          for (const line of lines) {
+            if (line.length > maxLen) maxLen = line.length;
+          }
+        }
+        return { wch: Math.min(Math.max(maxLen + 2, 12), 45) };
+      });
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, cfg.sheet);
+      const dateStamp = new Date().toISOString().split("T")[0];
+      XLSX.writeFile(wb, `${cfg.file}_${dateStamp}.xlsx`);
+    } catch (err) {
+      console.error("Failed to export Excel", err);
+      alert("Failed to export Excel file. Please try again.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50" style={{ fontFamily: "'Inter', sans-serif" }}>
 
@@ -1537,6 +1818,12 @@ export default function StockPage() {
                 className="w-full pl-8 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-400 focus:bg-white transition-colors"
               />
             </div>
+            <button onClick={handleExportExcel} disabled={isExporting}
+              className="flex items-center gap-1.5 h-9 px-3 sm:px-4 bg-white border border-gray-200 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-700 text-gray-700 text-xs font-bold rounded-xl cursor-pointer transition-colors disabled:opacity-50 whitespace-nowrap">
+              <Download size={13} />
+              <span className="hidden sm:inline">{isExporting ? "Exporting..." : "Export Excel"}</span>
+              <span className="sm:hidden">{isExporting ? "..." : "Excel"}</span>
+            </button>
             {isManager && selectedIds.length > 0 && (
               <button onClick={handleBulkDelete} disabled={isDeleting}
                 className="hidden sm:flex items-center gap-1.5 h-9 px-4 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl cursor-pointer transition-colors disabled:opacity-50">

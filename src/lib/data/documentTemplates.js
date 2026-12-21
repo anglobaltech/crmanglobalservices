@@ -174,11 +174,7 @@ export const DOCUMENT_TEMPLATES = [
       }
     ],
   },
-
-  // ─────────────────────────────────────────────
   // FMCS TEMPLATES
-  // ─────────────────────────────────────────────
-
   {
     id: "fmcs_application_letter",
     name: "FMCS Application Cover Letter",
@@ -194,10 +190,7 @@ export const DOCUMENT_TEMPLATES = [
       { id: "designation",      label: "Designation",               type: "text",   placeholder: "e.g. Director / Authorized Signatory" },
     ],
   },
-
-  // ─────────────────────────────────────────────
   // HALLMARKING TEMPLATES
-  // ─────────────────────────────────────────────
   {
     id: "hallmarking_breakdown_maintenance",
     name: "Breakdown Maintenance",
