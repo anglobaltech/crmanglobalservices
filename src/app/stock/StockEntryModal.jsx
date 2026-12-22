@@ -148,6 +148,9 @@ const SectionBlock = ({ num, title, children, color = "emerald" }) => {
   );
 };
 
+const round2 = (n) => Math.round(((Number(n) || 0) + Number.EPSILON) * 100) / 100;
+const roundQty = (n) => Math.round(((Number(n) || 0) + Number.EPSILON) * 1000) / 1000;
+
 export default function StockEntryModal({ editEntry, onClose, onCreated, gateEntries = [] }) {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -155,10 +158,18 @@ export default function StockEntryModal({ editEntry, onClose, onCreated, gateEnt
 
   const [form, setForm] = useState(() => {
     if (editEntry) {
-      const gstPercentage = (editEntry.gstAmount && editEntry.productAmount) 
-        ? ((editEntry.gstAmount / editEntry.productAmount) * 100).toFixed(2) 
-        : "";
-      return { ...editEntry, gstPercentage };
+      const storedGstPct = editEntry.gstPercentage != null && editEntry.gstPercentage !== ""
+        ? String(editEntry.gstPercentage)
+        : (editEntry.gstAmount && editEntry.productAmount && Number(editEntry.productAmount) > 0
+            ? String(round2((Number(editEntry.gstAmount) / Number(editEntry.productAmount)) * 100))
+            : "");
+      return {
+        ...editEntry,
+        gstPercentage: storedGstPct,
+        applyTds: Boolean(editEntry.tdsApplicable),
+        currency: editEntry.currency || "INR",
+        exchangeRate: editEntry.exchangeRate ?? "",
+      };
     }
     return {
       invoiceNumber: "", billFrom: "", billTo: "", productName: "", batchNumber: "",
@@ -170,34 +181,42 @@ export default function StockEntryModal({ editEntry, onClose, onCreated, gateEnt
       warehouseLocation: "",
       entryDate: new Date().toISOString().split("T")[0],
       remarks: "",
-      amountPerKg: "", 
-      gstPercentage: editEntry ? (editEntry.gstAmount && editEntry.productAmount ? ((editEntry.gstAmount / editEntry.productAmount) * 100).toFixed(2) : "") : "",
+      amountPerKg: "",
+      gstPercentage: "",
       expenseAmount: "",
       expenseReason: "",
-      applyTds: editEntry ? (editEntry.tdsApplicable || false) : false,
-      currency: editEntry ? (editEntry.currency || "INR") : "INR",
-      exchangeRate: editEntry ? (editEntry.exchangeRate || "") : "",
+      applyTds: false,
+      currency: "INR",
+      exchangeRate: "",
     };
   });
 
+  const amountPerKgRaw = form.amountPerKg;
+  const hasRate = amountPerKgRaw !== "" && amountPerKgRaw !== null && amountPerKgRaw !== undefined && Number(amountPerKgRaw) > 0;
+  const hasLegacyManualAmounts = Boolean(editEntry) && !hasRate && (Number(editEntry.productAmount) > 0 || Number(editEntry.totalAmountWithGst) > 0);
   const amountPerKg = parseFloat(form.amountPerKg) || 0;
   const approvedQty = parseFloat(form.approvedQty) || 0;
-  const expenseAmount = parseFloat(form.expenseAmount) || 0;
   const gstPercentage = form.currency === 'USD' ? 0 : (parseFloat(form.gstPercentage) || 0);
-  
-  const productAmount = amountPerKg * approvedQty;
-  const isTdsEligible = productAmount >= 5000000; // 50 lakhs on product amount
-  const tdsAmount = (isTdsEligible && form.applyTds) ? (productAmount * 0.001) : 0;
-  const productAmountAfterTds = productAmount - tdsAmount;
-
-  const gstAmount = productAmount * (gstPercentage / 100);
-  const totalAmountWithGst = Math.round(productAmountAfterTds + gstAmount);
-
   const exchangeRate = parseFloat(form.exchangeRate) || 0;
-  const totalAmountWithGstInr = form.currency === 'USD' ? (exchangeRate ? Math.round(totalAmountWithGst * exchangeRate) : null) : totalAmountWithGst;
+
+  const productAmount = hasLegacyManualAmounts ? (Number(editEntry.productAmount) || 0) : round2(amountPerKg * approvedQty);
+  const productAmountInr = form.currency === 'USD' ? (exchangeRate > 0 ? round2(productAmount * exchangeRate) : null) : productAmount;
+  const isTdsEligible = productAmountInr !== null && productAmountInr >= 5000000;
+  const tdsAmount = hasLegacyManualAmounts
+    ? (editEntry.tdsApplicable ? (Number(editEntry.tdsAmount) || 0) : 0)
+    : ((isTdsEligible && form.applyTds) ? round2(productAmount * 0.001) : 0);
+  const productAmountAfterTds = hasLegacyManualAmounts
+    ? (editEntry.productAmountAfterTds != null ? Number(editEntry.productAmountAfterTds) : round2(productAmount - tdsAmount))
+    : round2(productAmount - tdsAmount);
+
+  const gstAmount = hasLegacyManualAmounts ? (Number(editEntry.gstAmount) || 0) : round2(productAmount * (gstPercentage / 100));
+  const totalAmountWithGst = hasLegacyManualAmounts
+    ? (Number(editEntry.totalAmountWithGst) || round2(productAmountAfterTds + gstAmount))
+    : round2(productAmountAfterTds + gstAmount);
+  const totalAmountWithGstInr = form.currency === 'USD' ? (exchangeRate > 0 ? round2(totalAmountWithGst * exchangeRate) : null) : totalAmountWithGst;
 
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
-  const rejected = parseInt(form.rejectedQty) || 0;
+  const rejected = parseFloat(form.rejectedQty) || 0;
 
   const [pendingFiles, setPendingFiles] = useState({});
 
@@ -213,15 +232,25 @@ export default function StockEntryModal({ editEntry, onClose, onCreated, gateEnt
 
   const handleSubmit = async () => {
     if (!form.invoiceNumber) { setError("Invoice number is required."); return; }
-    if (!form.totalBilledQty) { setError("Total billed quantity is required."); return; }
-    if (!form.approvedQty)    { setError("Approved quantity is required."); return; }
-    
-    const billed = parseFloat(form.totalBilledQty) || 0;
-    const approved = parseFloat(form.approvedQty) || 0;
-    const rejectedAmt = parseFloat(form.rejectedQty) || 0;
-    
-    if (approved + rejectedAmt > billed) {
+    if (form.totalBilledQty === "" || form.totalBilledQty === null || form.totalBilledQty === undefined) { setError("Total billed quantity is required."); return; }
+    if (form.approvedQty === "" || form.approvedQty === null || form.approvedQty === undefined) { setError("Approved quantity is required."); return; }
+
+    const billed = parseFloat(form.totalBilledQty);
+    const approved = parseFloat(form.approvedQty);
+    const rejectedAmt = form.rejectedQty === "" || form.rejectedQty === null || form.rejectedQty === undefined ? 0 : parseFloat(form.rejectedQty);
+
+    if (!Number.isFinite(billed) || billed < 0 || !Number.isFinite(approved) || approved < 0 || !Number.isFinite(rejectedAmt) || rejectedAmt < 0) {
+      setError("Quantities must be valid non-negative numbers.");
+      return;
+    }
+
+    if (roundQty(approved + rejectedAmt) > roundQty(billed)) {
       setError(`Invalid Quantities: Approved (${approved}) + Rejected (${rejectedAmt}) exceeds Total Billed Qty (${billed}).`);
+      return;
+    }
+
+    if (form.currency === "USD" && productAmount > 0 && !(exchangeRate > 0)) {
+      setError("Exchange Rate is required for USD entries.");
       return;
     }
 
@@ -253,13 +282,16 @@ export default function StockEntryModal({ editEntry, onClose, onCreated, gateEnt
       const payload = { 
         ...form,
         stockEntryId: targetId,
-        productAmount,
-        gstAmount,
-        totalAmountWithGst,
-        tdsApplicable: isTdsEligible ? form.applyTds : false,
-        tdsAmount: tdsAmount,
-        productAmountAfterTds,
-        exchangeRate: form.currency === 'USD' ? (parseFloat(form.exchangeRate) || null) : null
+        amountPerKg: hasRate ? amountPerKg : (form.amountPerKg === "" ? null : parseFloat(form.amountPerKg)),
+        gstPercentage: form.currency === 'USD' ? 0 : (form.gstPercentage === "" || form.gstPercentage == null ? null : parseFloat(form.gstPercentage)),
+        productAmount: hasLegacyManualAmounts ? (editEntry.productAmount ?? productAmount) : (hasRate ? productAmount : null),
+        gstAmount: hasLegacyManualAmounts ? (editEntry.gstAmount ?? gstAmount) : (hasRate ? gstAmount : null),
+        totalAmountWithGst: hasLegacyManualAmounts ? (editEntry.totalAmountWithGst ?? totalAmountWithGst) : (hasRate ? totalAmountWithGst : null),
+        tdsApplicable: hasLegacyManualAmounts ? Boolean(editEntry.tdsApplicable) : (isTdsEligible ? Boolean(form.applyTds) : false),
+        tdsAmount: hasLegacyManualAmounts ? (editEntry.tdsAmount ?? tdsAmount) : (hasRate ? tdsAmount : null),
+        productAmountAfterTds: hasLegacyManualAmounts ? (editEntry.productAmountAfterTds ?? productAmountAfterTds) : (hasRate ? productAmountAfterTds : null),
+        expenseAmount: form.expenseAmount === "" || form.expenseAmount == null ? null : parseFloat(form.expenseAmount),
+        exchangeRate: form.currency === 'USD' ? (exchangeRate > 0 ? exchangeRate : null) : null
       };
       keys.forEach(key => {
         if (uploadedUrls[key]) {
@@ -389,17 +421,19 @@ export default function StockEntryModal({ editEntry, onClose, onCreated, gateEnt
                     <Check size={14} />
                     TDS Applicable
                   </h4>
-                  <p className="text-[10px] text-blue-700">Product amount is ₹50 Lakhs or more. Apply 0.1% TDS?</p>
+                  <p className="text-[10px] text-blue-700">
+                    Product amount is ₹50 Lakhs or more{form.currency === 'USD' ? ' (INR equivalent)' : ''}. Apply 0.1% TDS?
+                  </p>
                 </div>
                 <label className="flex items-center gap-2 cursor-pointer bg-white px-3 py-1.5 rounded border border-blue-200 hover:bg-blue-50 transition-colors">
                   <input 
                     type="checkbox" 
                     className="w-4 h-4 text-blue-600 rounded" 
-                    checked={form.applyTds} 
+                    checked={Boolean(form.applyTds)} 
                     onChange={e => set("applyTds", e.target.checked)} 
                   />
                   <span className="text-xs font-bold text-blue-800">
-                    Apply TDS {form.applyTds && `(-₹${tdsAmount.toFixed(2)})`}
+                    Apply TDS {form.applyTds && `(-${form.currency === 'USD' ? '$' : '₹'}${tdsAmount.toFixed(2)})`}
                   </span>
                 </label>
               </div>

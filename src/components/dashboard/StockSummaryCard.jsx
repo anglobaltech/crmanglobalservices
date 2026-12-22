@@ -25,9 +25,10 @@ export default function StockSummaryCard({ token }) {
       const stockEntries = seRes.entries || [];
       const stockExits   = sxRes.entries || [];
 
-      const approvedQty = stockEntries.reduce((s, e) => s + (Number(e.approvedQty) || 0), 0);
-      const rejectedQty = stockEntries.reduce((s, e) => s + (Number(e.rejectedQty) || 0), 0);
-      const dispatchedQty = stockExits.reduce((s, e) => s + (Number(e.qtyDispatched) || 0), 0);
+      const roundQty = (n) => Math.round(((Number(n) || 0) + Number.EPSILON) * 1000) / 1000;
+      const approvedQty = roundQty(stockEntries.reduce((s, e) => s + (Number(e.approvedQty) || 0), 0));
+      const rejectedQty = roundQty(stockEntries.reduce((s, e) => s + (Number(e.rejectedQty) || 0), 0));
+      const dispatchedQty = roundQty(stockExits.reduce((s, e) => s + (Number(e.qtyDispatched) || 0), 0));
 
       setStats({
         gateCount: gateEntries.length,

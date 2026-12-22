@@ -45,6 +45,18 @@ const fmtDateFull = (val) => {
 };
 
 const kgStr = (v) => (v != null && v !== "") ? `${Number(v).toLocaleString()} kg` : null;
+const round2 = (n) => Math.round(((Number(n) || 0) + Number.EPSILON) * 100) / 100;
+const roundQty = (n) => Math.round(((Number(n) || 0) + Number.EPSILON) * 1000) / 1000;
+const fmtGstPct = (entry, qtyKey) => {
+  if (entry.gstPercentage != null && entry.gstPercentage !== "") {
+    const p = round2(entry.gstPercentage);
+    return p > 0 ? `${p}%` : null;
+  }
+  const prodAmt = entry.productAmount ? Number(entry.productAmount) : (entry.amountPerKg && entry[qtyKey] ? Number(entry.amountPerKg) * Number(entry[qtyKey]) : 0);
+  if (!prodAmt || !entry.gstAmount) return null;
+  const pct = round2((Number(entry.gstAmount) / prodAmt) * 100);
+  return pct > 0 ? `${pct}%` : null;
+};
 
 const Tag = ({ children, color = "gray" }) => {
   const styles = {
@@ -552,12 +564,11 @@ function DetailModal({ entry, type, onClose, onEdit, onAddRemark, onMarkRemarkDo
                       <Row label="Price/kg"        value={entry.amountPerKg ? `${sym}${Number(entry.amountPerKg).toLocaleString()}` : null} />
                       <Row label="Product Amount"  value={entry.productAmount ? `${sym}${Number(entry.productAmount).toLocaleString()}` : (entry.amountPerKg && entry.approvedQty ? `${sym}${(Number(entry.amountPerKg) * Number(entry.approvedQty)).toLocaleString()}` : null)} />
                       {entry.tdsApplicable && <Row label="TDS Deduction (0.1%)" value={`-${sym}${Number(entry.tdsAmount).toLocaleString()}`} />}
-                      {entry.tdsApplicable && <Row label="Product Amount (After TDS)" value={`${sym}${Number(entry.productAmountAfterTds || (entry.productAmount - entry.tdsAmount)).toLocaleString()}`} />}
+                      {entry.tdsApplicable && <Row label="Product Amount (After TDS)" value={`${sym}${Number(entry.productAmountAfterTds != null ? entry.productAmountAfterTds : (Number(entry.productAmount || 0) - Number(entry.tdsAmount || 0))).toLocaleString()}`} />}
                       <Row 
                         label={(() => {
-                          const prodAmt = entry.productAmount ? Number(entry.productAmount) : (entry.amountPerKg && entry.approvedQty ? Number(entry.amountPerKg) * Number(entry.approvedQty) : 0);
-                          const pct = (prodAmt && entry.gstAmount) ? Math.round((Number(entry.gstAmount) / prodAmt) * 100) : null;
-                          return pct ? `GST (${pct}%)` : "GST Amount";
+                          const pct = fmtGstPct(entry, "approvedQty");
+                          return pct ? `GST (${pct})` : "GST Amount";
                         })()} 
                         value={entry.gstAmount ? `${sym}${Number(entry.gstAmount).toLocaleString()}` : null} 
                       />
@@ -619,12 +630,11 @@ function DetailModal({ entry, type, onClose, onEdit, onAddRemark, onMarkRemarkDo
                       <Row label="Price/kg"        value={entry.amountPerKg ? `${sym}${Number(entry.amountPerKg).toLocaleString()}` : null} />
                       <Row label="Product Amount"  value={entry.productAmount ? `${sym}${Number(entry.productAmount).toLocaleString()}` : (entry.amountPerKg && entry.qtyDispatched ? `${sym}${(Number(entry.amountPerKg) * Number(entry.qtyDispatched)).toLocaleString()}` : null)} />
                       {entry.tdsApplicable && <Row label="TDS Deduction (0.1%)" value={`-${sym}${Number(entry.tdsAmount).toLocaleString()}`} />}
-                      {entry.tdsApplicable && <Row label="Product Amount (After TDS)" value={`${sym}${Number(entry.productAmountAfterTds || (entry.productAmount - entry.tdsAmount)).toLocaleString()}`} />}
+                      {entry.tdsApplicable && <Row label="Product Amount (After TDS)" value={`${sym}${Number(entry.productAmountAfterTds != null ? entry.productAmountAfterTds : (Number(entry.productAmount || 0) - Number(entry.tdsAmount || 0))).toLocaleString()}`} />}
                       <Row 
                         label={(() => {
-                          const prodAmt = entry.productAmount ? Number(entry.productAmount) : (entry.amountPerKg && entry.qtyDispatched ? Number(entry.amountPerKg) * Number(entry.qtyDispatched) : 0);
-                          const pct = (prodAmt && entry.gstAmount) ? Math.round((Number(entry.gstAmount) / prodAmt) * 100) : null;
-                          return pct ? `GST (${pct}%)` : "GST Amount";
+                          const pct = fmtGstPct(entry, "qtyDispatched");
+                          return pct ? `GST (${pct})` : "GST Amount";
                         })()} 
                         value={entry.gstAmount ? `${sym}${Number(entry.gstAmount).toLocaleString()}` : null} 
                       />
@@ -840,7 +850,7 @@ function EntryCard({ e, onClick }) {
       )}
       {e.totalAmountWithGst != null && (
         <div className="mb-2 px-2 py-1 bg-emerald-50 rounded text-emerald-800 text-[11px] font-bold self-start inline-block">
-          ₹{Number(e.totalAmountWithGst).toLocaleString()}
+          {e.currency === 'USD' ? '$' : '₹'}{Number(e.totalAmountWithGst).toLocaleString()}
         </div>
       )}
       <div className="grid grid-cols-3 gap-2 bg-white/60 rounded-xl p-2.5 text-center">
@@ -894,7 +904,7 @@ function ExitCard({ e, onClick }) {
         )}
         {e.totalAmountWithGst != null && (
           <div className="flex items-center gap-1 bg-orange-50 text-orange-700 px-2.5 py-1 rounded-lg font-bold">
-            ₹{Number(e.totalAmountWithGst).toLocaleString()}
+            {e.currency === 'USD' ? '$' : '₹'}{Number(e.totalAmountWithGst).toLocaleString()}
           </div>
         )}
         {e.buyerName && <span className="text-gray-600 flex items-center gap-1 max-w-[45%]"><User size={10} className="text-gray-400 flex-shrink-0" /><span className="truncate">{e.buyerName}</span></span>}
@@ -1118,25 +1128,39 @@ const EXCEL_FIELD_MAPS = {
 /* ── Product Inventory Summary Card ─────────────────────────────────── */
 function ProductInventoryCard({ product, summaryData, onSetTab, purchaseCurrency = '₹', salesCurrency = '₹', activeTab }) {
   const s = summaryData || { received: 0, exited: 0, purchaseValue: 0, purchaseValueInr: 0, purchaseExpense: 0, salesValue: 0, salesValueInr: 0, salesExpense: 0 };
-  
-  const totalReceived = s.received;
-  const totalExited   = s.exited;
-  
-  const totalPurchaseValue = s.purchaseValue;
-  const totalPurchaseExpense = s.purchaseExpense;
-  
-  const totalPurchaseValueInr = s.purchaseValueInr ?? s.purchaseValue;
-  const totalSalesValueInr = s.salesValueInr ?? s.salesValue;
-  
-  const totalSalesValue = s.salesValue;
-  const totalSalesExpense = s.salesExpense;
-  const totalCombinedExpense = totalPurchaseExpense + totalSalesExpense;
-  
-  const avgCostPerKgInr = totalReceived > 0 ? totalPurchaseValueInr / totalReceived : 0;
-  const cogsInr = totalExited * avgCostPerKgInr;
-  const profitLossInr = totalSalesValueInr - cogsInr;
 
-  const netBalance    = totalReceived - totalExited;
+  const totalReceived = roundQty(s.received);
+  const totalExited   = roundQty(s.exited);
+
+  const isPureUsdPurchase = Array.isArray(s.purchaseCurrencies)
+    ? (s.purchaseCurrencies.length === 1 && s.purchaseCurrencies[0] === 'USD')
+    : purchaseCurrency === '$';
+  const isPureUsdSales = Array.isArray(s.salesCurrencies)
+    ? (s.salesCurrencies.length === 1 && s.salesCurrencies[0] === 'USD')
+    : salesCurrency === '$';
+
+  const displayPurchaseCurr = isPureUsdPurchase ? '$' : '₹';
+  const displaySalesCurr = isPureUsdSales ? '$' : '₹';
+
+  const totalPurchaseValueInr = Number(s.purchaseValueInr ?? s.purchaseValue) || 0;
+  const totalSalesValueInr = Number(s.salesValueInr ?? s.salesValue) || 0;
+  const totalPurchaseValue = isPureUsdPurchase ? (Number(s.purchaseValue) || 0) : totalPurchaseValueInr;
+  const totalSalesValue = isPureUsdSales ? (Number(s.salesValue) || 0) : totalSalesValueInr;
+  const totalPurchaseExpense = Number(s.purchaseExpense) || 0;
+  const totalSalesExpense = Number(s.salesExpense) || 0;
+  const totalCombinedExpense = round2(totalPurchaseExpense + totalSalesExpense);
+
+  const totalPurchaseBaseInr = Number(s.purchaseBaseInr ?? totalPurchaseValueInr) || 0;
+  const totalSalesBaseInr = Number(s.salesBaseInr ?? totalSalesValueInr) || 0;
+  const avgCostPerKgInr = totalReceived > 0 ? totalPurchaseBaseInr / totalReceived : 0;
+  const cogsInr = totalExited * avgCostPerKgInr;
+  const profitLossInr = round2(totalSalesBaseInr - cogsInr - totalCombinedExpense);
+
+  const missingRates = (Number(s.missingPurchaseRateCount) || 0) + (Number(s.missingSalesRateCount) || 0) > 0;
+  const legacyMissingRate = (isPureUsdPurchase && totalPurchaseValue > 0 && totalPurchaseValueInr === 0) || (isPureUsdSales && totalSalesValue > 0 && totalSalesValueInr === 0);
+  const hasMissingRate = missingRates || legacyMissingRate;
+
+  const netBalance    = roundQty(totalReceived - totalExited);
   const isLow         = netBalance > 0 && netBalance < totalReceived * 0.2;
   const isEmpty       = netBalance <= 0;
 
@@ -1247,8 +1271,8 @@ function ProductInventoryCard({ product, summaryData, onSetTab, purchaseCurrency
           <div className="flex justify-between items-center px-2 py-1.5 mt-1 bg-emerald-50/50 rounded border border-emerald-100/50">
             <span className="text-xs text-gray-800 font-bold">Total Purchase:</span>
             <div className="flex flex-col text-right">
-              <span className="text-sm text-emerald-800 font-bold">{purchaseCurrency}{totalPurchaseValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-              {purchaseCurrency === '$' && totalPurchaseValueInr > 0 && (
+              <span className="text-sm text-emerald-800 font-bold">{displayPurchaseCurr}{totalPurchaseValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+              {isPureUsdPurchase && totalPurchaseValueInr > 0 && (
                 <span className="text-[10px] text-emerald-600 font-semibold">(₹{totalPurchaseValueInr.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})</span>
               )}
             </div>
@@ -1264,8 +1288,8 @@ function ProductInventoryCard({ product, summaryData, onSetTab, purchaseCurrency
           <div className="flex justify-between items-center px-2 py-1.5 mt-1 bg-blue-50/50 rounded border border-blue-100/50">
             <span className="text-xs text-gray-800 font-bold">Total Sales:</span>
             <div className="flex flex-col text-right">
-              <span className="text-sm text-blue-800 font-bold">{salesCurrency}{totalSalesValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-              {salesCurrency === '$' && totalSalesValueInr > 0 && (
+              <span className="text-sm text-blue-800 font-bold">{displaySalesCurr}{totalSalesValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+              {isPureUsdSales && totalSalesValueInr > 0 && (
                 <span className="text-[10px] text-blue-600 font-semibold">(₹{totalSalesValueInr.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})</span>
               )}
             </div>
@@ -1280,9 +1304,9 @@ function ProductInventoryCard({ product, summaryData, onSetTab, purchaseCurrency
           <p className={`text-xs font-bold uppercase tracking-wider ${profitLossInr >= 0 ? "text-emerald-600" : "text-red-600"}`}>
             {profitLossInr >= 0 ? "Profit" : "Loss"}
           </p>
-          <p className="text-[10px] text-gray-500 font-medium mb-1 border-b border-black/5 pb-1">(on {totalExited} kg dispatched)</p>
-          {((purchaseCurrency === '$' && totalPurchaseValue > 0 && totalPurchaseValueInr === 0) || (salesCurrency === '$' && totalSalesValue > 0 && totalSalesValueInr === 0)) ? (
-            <p className="text-[10px] font-bold text-red-500 mt-1">Exchange Rate Missing</p>
+          <p className="text-[10px] text-gray-500 font-medium mb-1 border-b border-black/5 pb-1">(on {totalExited} kg · excl. GST/TDS, after expenses)</p>
+          {hasMissingRate ? (
+            <p className="text-[10px] font-bold text-red-500 mt-1">Exchange Rate Missing ({(Number(s.missingPurchaseRateCount) || 0) + (Number(s.missingSalesRateCount) || 0) || "1+"} USD entr{((Number(s.missingPurchaseRateCount) || 0) + (Number(s.missingSalesRateCount) || 0)) === 1 ? "y" : "ies"})</p>
           ) : (
             <p className={`text-base font-bold ${profitLossInr >= 0 ? "text-emerald-700" : "text-red-700"} mt-1`}>
               ₹{Math.abs(profitLossInr).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -1419,6 +1443,7 @@ export default function StockPage() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [isExportingSummary, setIsExportingSummary] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [activeProduct, setActiveProduct] = useState(null);
   const [showProductFilter, setShowProductFilter] = useState(false);
@@ -1477,10 +1502,10 @@ export default function StockPage() {
         api.get("/api/stock/exits",        { params: { limit: 500 } }),
         api.get("/api/stock/summary"),
       ]);
-      setGateEntries(geRes.data.entries || []);
-      setStockEntries(seRes.data.entries || []);
-      setStockExits(sxRes.data.entries || []);
-      setStockSummary(sumRes.data.summary || {});
+      setGateEntries(geRes.data?.entries || []);
+      setStockEntries(seRes.data?.entries || []);
+      setStockExits(sxRes.data?.entries || []);
+      setStockSummary(sumRes.data?.summary || {});
     } catch { /* silent */ }
     setLoading(false);
   }, []);
@@ -1529,8 +1554,8 @@ export default function StockPage() {
   const kpiGate  = fGate.length;
   const kpiEntry = fEntries.length;
   const kpiExit  = fExits.length;
-  const kpiApprv = fEntries.reduce((s, e) => s + (Number(e.approvedQty) || 0), 0);
-  const kpiRej   = fEntries.reduce((s, e) => s + (Number(e.rejectedQty) || 0), 0);
+  const kpiApprv = roundQty(fEntries.reduce((s, e) => s + (Number(e.approvedQty) || 0), 0));
+  const kpiRej   = roundQty(fEntries.reduce((s, e) => s + (Number(e.rejectedQty) || 0), 0));
 
   const baseTab = (tab === "approved" || tab === "rejected") ? "entry" : tab;
 
@@ -1680,6 +1705,93 @@ export default function StockPage() {
     }
   };
 
+  const handleExportRemainingStock = async () => {
+    setIsExportingSummary(true);
+    try {
+      const res = await api.get("/api/stock/summary");
+      if (!res.data) return;
+      const summary = res.data.summary || {};
+      const productNames = Object.keys(summary).sort((a, b) => a.localeCompare(b));
+
+      if (!productNames.length) {
+        alert("No product stock data found to export.");
+        return;
+      }
+
+      let totalReceived = 0;
+      let totalExited = 0;
+      let totalRemaining = 0;
+      let totalEntries = 0;
+      let totalExits = 0;
+
+      const rows = productNames.map((prod, idx) => {
+        const s = summary[prod] || {};
+        const received = roundQty(s.received);
+        const exited = roundQty(s.exited);
+        const remaining = s.remaining != null ? roundQty(s.remaining) : roundQty(received - exited);
+        const utilisation = received > 0 ? Math.min(100, Math.round((exited / received) * 100)) : 0;
+        const status = remaining <= 0 ? "Out of Stock" : remaining < received * 0.2 ? "Low Stock" : "In Stock";
+        const entryCount = Number(s.entryCount) || 0;
+        const exitCount = Number(s.exitCount) || 0;
+
+        totalReceived += received;
+        totalExited += exited;
+        totalRemaining += remaining;
+        totalEntries += entryCount;
+        totalExits += exitCount;
+
+        return {
+          "S.No.": idx + 1,
+          "Product Name": fmtExcelVal(prod),
+          "Total Stock In (kg)": received,
+          "Total Stock Out (kg)": exited,
+          "Remaining Stock (kg)": remaining,
+          "Utilisation (%)": utilisation,
+          "Status": status,
+          "Entries Count": entryCount,
+          "Exits Count": exitCount,
+        };
+      });
+
+      const roundedReceived = roundQty(totalReceived);
+      const roundedExited = roundQty(totalExited);
+      const roundedRemaining = roundQty(totalRemaining);
+
+      rows.push({
+        "S.No.": "",
+        "Product Name": "TOTAL",
+        "Total Stock In (kg)": roundedReceived,
+        "Total Stock Out (kg)": roundedExited,
+        "Remaining Stock (kg)": roundedRemaining,
+        "Utilisation (%)": roundedReceived > 0 ? Math.min(100, Math.round((roundedExited / roundedReceived) * 100)) : 0,
+        "Status": "",
+        "Entries Count": totalEntries,
+        "Exits Count": totalExits,
+      });
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const headers = Object.keys(rows[0]);
+      ws["!cols"] = headers.map((h) => {
+        let maxLen = h.length;
+        for (const r of rows) {
+          const len = String(r[h] ?? "").length;
+          if (len > maxLen) maxLen = len;
+        }
+        return { wch: Math.min(Math.max(maxLen + 2, 12), 45) };
+      });
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Remaining Stock");
+      const dateStamp = new Date().toISOString().split("T")[0];
+      XLSX.writeFile(wb, `Remaining_Stock_${dateStamp}.xlsx`);
+    } catch (err) {
+      console.error("Failed to export remaining stock Excel", err);
+      alert("Failed to export remaining stock Excel file. Please try again.");
+    } finally {
+      setIsExportingSummary(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50" style={{ fontFamily: "'Inter', sans-serif" }}>
 
@@ -1711,6 +1823,13 @@ export default function StockPage() {
                 </button>
               )}
             </div>
+            <button onClick={handleExportRemainingStock} disabled={isExportingSummary}
+              className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              title="Download Remaining Stock Excel (All Products)">
+              <Download size={13} />
+              <span className="hidden sm:inline">{isExportingSummary ? "Exporting..." : "Remaining Stock"}</span>
+              <span className="sm:hidden">{isExportingSummary ? "..." : "Stock"}</span>
+            </button>
             <button onClick={fetchAll} disabled={loading}
               className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-gray-700 hover:border-gray-300 transition-colors cursor-pointer">
               <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
