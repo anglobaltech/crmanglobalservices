@@ -249,11 +249,6 @@ export default function StockEntryModal({ editEntry, onClose, onCreated, gateEnt
       return;
     }
 
-    if (form.currency === "USD" && productAmount > 0 && !(exchangeRate > 0)) {
-      setError("Exchange Rate is required for USD entries.");
-      return;
-    }
-
     setSaving(true); setError("");
 
     try {
