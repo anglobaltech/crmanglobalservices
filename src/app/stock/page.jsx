@@ -1598,7 +1598,7 @@ export default function StockPage() {
       setSelectedIds([]);
       fetchAll();
     } catch (err) {
-      alert("Failed to delete records.");
+      alert(err.response?.data?.message || "Failed to delete records.");
     }
     setIsDeleting(false);
   };
