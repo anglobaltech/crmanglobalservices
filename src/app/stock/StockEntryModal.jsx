@@ -530,7 +530,7 @@ export default function StockEntryModal({ editEntry, onClose, onCreated, gateEnt
             </div>
           </SectionBlock>
 
-          <Field label="Remarks">
+          <Field label="Notes">
             <Textarea placeholder="Additional notes..." value={form.remarks} onChange={e => set("remarks", e.target.value)} />
           </Field>
 

@@ -10,7 +10,7 @@ import {
   User, Car, Building2, Hash, Package, ArrowRight,
   Filter, ChevronDown, Scale, TrendingUp, TrendingDown,
   Layers, ArrowUpCircle, ArrowDownCircle, Boxes,
-  FileText, ExternalLink, Eye, Download, Camera, Video, Bell, Check
+  FileText, ExternalLink, Eye, Download, Camera, Video, Bell, Check, Pencil
 } from "lucide-react"; 
 import api from "@/services/api";
 import DataTable from "@/components/common/DataTable";
@@ -315,28 +315,53 @@ function MediaCard({ label, url, isVideo, onView }) {
   );
 }
 
-function DetailModal({ entry, type, onClose, onEdit, onAddRemark, onMarkRemarkDone }) {
+const parseRemarkLine = (line) => {
+  const match = String(line || "").match(/^\[(\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4})\s+([^\]]+)\]:\s?(.*)$/);
+  if (!match) return { header: "", date: "", author: "", text: String(line || "") };
+  return { header: `[${match[1]} ${match[2]}]:`, date: match[1], author: match[2].trim(), text: match[3] };
+};
+
+function DetailModal({ entry, type, onClose, onEdit, onAddRemark, onUpdateRemark, onMarkRemarkDone }) {
   const { user } = useAuth();
   const [lightbox, setLightbox] = useState(null);
   const [remarkText, setRemarkText] = useState("");
   const [isSubmittingRemark, setIsSubmittingRemark] = useState(false);
+  const [editingKey, setEditingKey] = useState(null);
+  const [editingText, setEditingText] = useState("");
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
   
   if (!entry) return null;
 
   const rawRemarks = entry.remarks || "";
   const splitIndex = rawRemarks.indexOf("\n[");
   const originalNote = splitIndex !== -1 ? rawRemarks.slice(0, splitIndex).trim() : rawRemarks.trim();
-  const oldHistory = splitIndex !== -1 ? rawRemarks.slice(splitIndex).trim() : "";
-  const fullHistory = [oldHistory, entry.remarkHistory].filter(Boolean).join("\n").trim();
+  const oldHistoryRaw = splitIndex !== -1 ? rawRemarks.slice(splitIndex + 1) : "";
+  const newHistoryRaw = Array.isArray(entry.remarkHistory)
+    ? entry.remarkHistory.join("\n")
+    : String(entry.remarkHistory || "");
 
-  let lastRemarkByCurrentUser = false;
-  if (fullHistory && user?.name) {
-    const lines = fullHistory.split('\n');
-    const lastLine = lines[lines.length - 1];
-    if (lastLine.includes(user.name.trim())) {
-      lastRemarkByCurrentUser = true;
-    }
+  const historyItems = [];
+  if (oldHistoryRaw) {
+    oldHistoryRaw.split("\n").forEach((line, idx) => {
+      if (line.trim()) {
+        historyItems.push({ source: "remarks", index: idx, key: `remarks:${idx}`, line, ...parseRemarkLine(line) });
+      }
+    });
   }
+  if (newHistoryRaw) {
+    newHistoryRaw.split("\n").forEach((line, idx) => {
+      if (line.trim()) {
+        historyItems.push({ source: "remarkHistory", index: idx, key: `remarkHistory:${idx}`, line, ...parseRemarkLine(line) });
+      }
+    });
+  }
+
+  const currentUserName = (user?.name || "").trim().toLowerCase();
+  const lastItem = historyItems.length > 0 ? historyItems[historyItems.length - 1] : null;
+  const lastRemarkByCurrentUser = Boolean(
+    currentUserName && lastItem && lastItem.author && lastItem.author.toLowerCase() === currentUserName
+  );
+  const hasHistory = historyItems.length > 0;
 
   const cfg = {
     gate:  { title: "Gate Entry",  id: entry.gateEntryId,  color: "blue",   Icon: ClipboardList },
@@ -685,23 +710,96 @@ function DetailModal({ entry, type, onClose, onEdit, onAddRemark, onMarkRemarkDo
               </>
             )}
             {/* Remarks History for all types */}
-            {fullHistory && (
+            {hasHistory && (
               <div className="mb-4">
                 <div className="flex items-center justify-between mb-1.5 px-4">
                   <p className="text-[9px] font-bold text-gray-500 uppercase tracking-widest">Remarks History</p>
                   {entry.hasUnreadRemark && onMarkRemarkDone && !lastRemarkByCurrentUser && (
                     <button 
                       onClick={onMarkRemarkDone}
-                      className="flex items-center gap-1 text-[9px] font-bold uppercase text-white bg-green-500 hover:bg-green-600 px-2 py-0.5 rounded transition-colors"
+                      className="flex items-center gap-1 text-[9px] font-bold uppercase text-white bg-green-500 hover:bg-green-600 px-2 py-0.5 rounded transition-colors cursor-pointer"
                     >
                       <Check size={10} /> Mark as Done
                     </button>
                   )}
                 </div>
-                <div className={`mx-0 bg-white border ${entry.hasUnreadRemark ? 'border-red-300 shadow-sm shadow-red-100' : 'border-gray-100'} rounded-xl p-4 transition-all`}>
-                  <p className="text-xs text-gray-700 font-medium whitespace-pre-wrap leading-relaxed">
-                    {fullHistory}
-                  </p>
+                <div className={`mx-0 bg-white border ${entry.hasUnreadRemark ? 'border-red-300 shadow-sm shadow-red-100' : 'border-gray-100'} rounded-xl p-4 space-y-2 transition-all`}>
+                  {historyItems.map((item) => {
+                    const isOwn = Boolean(
+                      currentUserName && item.author && item.author.toLowerCase() === currentUserName
+                    );
+                    const isEditing = editingKey === item.key;
+
+                    const saveEdit = async () => {
+                      const trimmed = editingText.trim();
+                      if (!trimmed || !onUpdateRemark) return;
+                      setIsSavingEdit(true);
+                      const ok = await onUpdateRemark(item, trimmed);
+                      setIsSavingEdit(false);
+                      if (ok) {
+                        setEditingKey(null);
+                        setEditingText("");
+                      }
+                    };
+
+                    return (
+                      <div key={item.key} className="text-xs text-gray-700 font-medium leading-relaxed">
+                        {isEditing ? (
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2 bg-blue-50/60 border border-blue-200 rounded-lg p-2">
+                            {item.header && (
+                              <span className="text-[11px] font-bold text-gray-600 whitespace-nowrap">{item.header}</span>
+                            )}
+                            <input
+                              type="text"
+                              value={editingText}
+                              autoFocus
+                              onChange={(e) => setEditingText(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") saveEdit();
+                                if (e.key === "Escape") { setEditingKey(null); setEditingText(""); }
+                              }}
+                              className="flex-1 px-2.5 py-1 text-xs bg-white border border-gray-200 rounded-md focus:outline-none focus:border-blue-400"
+                            />
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={!editingText.trim() || isSavingEdit}
+                                onClick={saveEdit}
+                                className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-[10px] font-bold rounded-md cursor-pointer transition-colors"
+                              >
+                                {isSavingEdit ? "Saving..." : "Save"}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isSavingEdit}
+                                onClick={() => { setEditingKey(null); setEditingText(""); }}
+                                className="px-2.5 py-1 bg-gray-100 hover:bg-gray-200 text-gray-600 text-[10px] font-bold rounded-md cursor-pointer transition-colors"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-start justify-between gap-2 group">
+                            <p className="whitespace-pre-wrap break-words flex-1">{item.line}</p>
+                            {isOwn && onUpdateRemark && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingKey(item.key);
+                                  setEditingText(item.text);
+                                }}
+                                title="Edit your remark"
+                                className="flex items-center gap-1 text-[10px] font-bold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded-md transition-colors cursor-pointer flex-shrink-0"
+                              >
+                                <Pencil size={10} /> Edit
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -2072,9 +2170,11 @@ export default function StockPage() {
                         : detailEntry.type === "entry" ? `/api/stock/entries/${detailEntry.entry.id}` 
                         : `/api/stock/exits/${detailEntry.entry.id}`;
               
-              const updatedHistory = detailEntry.entry.remarkHistory 
-                ? detailEntry.entry.remarkHistory + `\n[${new Date().toLocaleDateString()} ${currentUser?.name}]: ${newRemark}` 
-                : `[${new Date().toLocaleDateString()} ${currentUser?.name}]: ${newRemark}`;
+              const existingHistory = Array.isArray(detailEntry.entry.remarkHistory)
+                ? detailEntry.entry.remarkHistory.join("\n").trim()
+                : String(detailEntry.entry.remarkHistory || "").trim();
+              const line = `[${new Date().toLocaleDateString()} ${currentUser?.name}]: ${newRemark}`;
+              const updatedHistory = existingHistory ? `${existingHistory}\n${line}` : line;
 
               await api.patch(url, { remarkHistory: updatedHistory, hasUnreadRemark: true });
               setDetailEntry(prev => ({ ...prev, entry: { ...prev.entry, remarkHistory: updatedHistory, hasUnreadRemark: true } }));
@@ -2082,6 +2182,41 @@ export default function StockPage() {
             } catch (err) {
               console.error("Failed to add remark", err);
               alert("Failed to add remark. Please try again.");
+            }
+          }}
+          onUpdateRemark={async (item, newText) => {
+            try {
+              const url = detailEntry.type === "gate" ? `/api/stock/gate-entries/${detailEntry.entry.id}` 
+                        : detailEntry.type === "entry" ? `/api/stock/entries/${detailEntry.entry.id}` 
+                        : `/api/stock/exits/${detailEntry.entry.id}`;
+
+              const updatedLine = item.header ? `${item.header} ${newText}` : newText;
+              if (item.source === "remarkHistory") {
+                const rawHistory = Array.isArray(detailEntry.entry.remarkHistory)
+                  ? detailEntry.entry.remarkHistory.join("\n")
+                  : String(detailEntry.entry.remarkHistory || "");
+                const lines = rawHistory.split("\n");
+                lines[item.index] = updatedLine;
+                const updatedHistory = lines.join("\n");
+                await api.patch(url, { remarkHistory: updatedHistory });
+                setDetailEntry(prev => ({ ...prev, entry: { ...prev.entry, remarkHistory: updatedHistory } }));
+              } else {
+                const rawRemarks = detailEntry.entry.remarks || "";
+                const splitIdx = rawRemarks.indexOf("\n[");
+                const origNote = splitIdx !== -1 ? rawRemarks.slice(0, splitIdx) : rawRemarks;
+                const histPart = splitIdx !== -1 ? rawRemarks.slice(splitIdx + 1) : "";
+                const lines = histPart.split("\n");
+                lines[item.index] = updatedLine;
+                const updatedRemarks = `${origNote}\n${lines.join("\n")}`;
+                await api.patch(url, { remarks: updatedRemarks });
+                setDetailEntry(prev => ({ ...prev, entry: { ...prev.entry, remarks: updatedRemarks } }));
+              }
+              fetchAll();
+              return true;
+            } catch (err) {
+              console.error("Failed to edit remark", err);
+              alert(err.response?.data?.message || "Failed to update remark. Please try again.");
+              return false;
             }
           }}
           onMarkRemarkDone={async () => {

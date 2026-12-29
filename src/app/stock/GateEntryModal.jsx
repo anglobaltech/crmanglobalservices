@@ -640,7 +640,7 @@ export default function GateEntryModal({ editEntry, onClose, onCreated }) {
                 <YesNo value={form.transporterReceiptMatch} onChange={v => set("transporterReceiptMatch", v)} />
               </div>
 
-              <Field label="Remarks">
+              <Field label="Notes">
                 <Textarea placeholder="Additional notes..." value={form.remarks} onChange={e => set("remarks", e.target.value)} />
               </Field>
             </>
